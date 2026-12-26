@@ -1,0 +1,39 @@
+{
+  "checks": [
+    {
+      "id": "sheet-optional-filled",
+      "describe": "Traffic sheet: input tokens per second, percent change and a verdict on the prediction",
+      "run": "uv run --project labs python labs/m1/check_sheet.py labs/m1/out/traffic-sheet.ini optional",
+      "assert": { "contains": "sheet ok" },
+      "weight": 2,
+      "hint": "Fill input_tokens_per_second in both run sections, percent_change_input_rate, prediction_held and what_i_would_measure_next in labs/m1/out/traffic-sheet.ini."
+    },
+    {
+      "id": "curve-written",
+      "describe": "The concurrency sweep wrote one row per client level",
+      "run": "cat labs/m1/out/curve.csv",
+      "assert": { "matches": "^clients,requests,ok,ttft_p50_ms,ttft_max_ms,completion_p50_ms,completion_max_ms$" },
+      "weight": 2,
+      "needs": "live",
+      "hint": "Run sweep.py against the running endpoint and open labs/m1/out/curve.csv. Every row should have ok equal to requests."
+    },
+    {
+      "id": "curve-no-failures",
+      "describe": "Every request of the sweep succeeded",
+      "run": "awk -F, 'NR>1 && $2 != $3 {print \"failed-row \" $0}' labs/m1/out/curve.csv; echo done",
+      "assert": { "absent": "failed-row" },
+      "weight": 1,
+      "needs": "live",
+      "hint": "A row where ok is smaller than requests means some requests failed. Read the endpoint terminal for errors, or lower the client levels."
+    },
+    {
+      "id": "recorded-curve-present",
+      "describe": "The recorded run ships a latency curve to read",
+      "run": "head -1 labs/m1/recorded/curve.csv",
+      "assert": { "contains": "clients" },
+      "weight": 1,
+      "needs": "recorded run",
+      "hint": "labs/m1/recorded/ is published with the instructor's recorded run. If it is missing, pull the latest labs repository."
+    }
+  ]
+}

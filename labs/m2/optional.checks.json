@@ -1,0 +1,54 @@
+{
+  "checks": [
+    {
+      "id": "each-error-class-recorded",
+      "describe": "The error log holds the five failure classes the section provokes",
+      "run": "jq -s 'map(.failure) | unique' -c labs/m2/out/errors.jsonl",
+      "assert": { "contains": "[\"request_rejected\",\"schema_mismatch\",\"server_error\",\"stream_error\",\"timeout\"]" },
+      "weight": 3,
+      "hint": "Open labs/m2/out/errors.jsonl. Each provoking command should add a record with its own failure class: request_rejected, schema_mismatch, timeout, server_error and stream_error."
+    },
+    {
+      "id": "four-xx-is-not-retried",
+      "describe": "The rejected request has exactly one attempt",
+      "run": "jq -s 'map(select(.failure == \"request_rejected\")) | map(.attempt) | max' labs/m2/out/errors.jsonl",
+      "assert": { "matches": "^1$" },
+      "weight": 2,
+      "hint": "A request the server rejected with a 4xx must not be retried: the same request fails the same way. Check that the client records attempt 1 only."
+    },
+    {
+      "id": "timeout-and-server-error-retried-once",
+      "describe": "A timeout and a server error each have a second attempt, and no third",
+      "run": "jq -s '[.[] | select(.failure == \"timeout\" or .failure == \"server_error\")] | group_by(.request_id) | map(length) | unique' -c labs/m2/out/errors.jsonl",
+      "assert": { "matches": "^\\[2\\]$" },
+      "weight": 2,
+      "hint": "Each request that timed out or got a 5xx should appear twice in labs/m2/out/errors.jsonl: attempt 1 and one retry."
+    },
+    {
+      "id": "stream-error-under-a-200",
+      "describe": "The failure inside the stream arrived under a 200 status",
+      "run": "jq -s 'map(select(.failure == \"stream_error\")) | map(.http_status) | unique' -c labs/m2/out/errors.jsonl",
+      "assert": { "contains": "[200]" },
+      "weight": 2,
+      "hint": "The stream_error record should show http_status 200: the status line was sent before the failure. Run the midstream-error fault again and open the record."
+    },
+    {
+      "id": "running-metric-readable",
+      "describe": "The running-requests metric is readable on the endpoint",
+      "run": "curl -s http://127.0.0.1:8000/metrics | grep -c num_requests_running",
+      "assert": { "matches": "^[1-9]" },
+      "weight": 2,
+      "needs": "live",
+      "hint": "curl localhost:8000/metrics and look for a line with num_requests_running. If the page is empty, the endpoint has no metrics route."
+    },
+    {
+      "id": "running-metric-back-to-zero",
+      "describe": "After the cancelled request the running-requests metric reads 0",
+      "run": "sleep 2; curl -s http://127.0.0.1:8000/metrics | grep 'vllm:num_requests_running' | head -n 1",
+      "assert": { "matches": "\\s0(\\.0)?$" },
+      "weight": 3,
+      "needs": "live",
+      "hint": "Cancel a long stream, wait a moment and read the metric again. If it stays above 0 the close did not reach the engine: look for a proxy in between, and for a request still being read."
+    }
+  ]
+}

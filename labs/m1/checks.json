@@ -1,0 +1,63 @@
+{
+  "checks": [
+    {
+      "id": "sheet-core-filled",
+      "describe": "Traffic sheet: request counts and input-token totals for both mixes match the arithmetic, and a prediction is written",
+      "run": "uv run --project labs python labs/m1/check_sheet.py labs/m1/out/traffic-sheet.ini core",
+      "assert": { "contains": "sheet ok" },
+      "weight": 2,
+      "hint": "Open labs/m1/out/traffic-sheet.ini. The lines named in the output are empty or differ from requests = rate x window x share. Run A totals 74240 input tokens, run B totals 131840."
+    },
+    {
+      "id": "endpoint-answers",
+      "describe": "The endpoint answers its health path on loopback",
+      "run": "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/health",
+      "assert": { "contains": "200" },
+      "weight": 2,
+      "needs": "live",
+      "hint": "The endpoint terminal (start-endpoint.sh) is not running or has not finished loading the model. Read its last lines."
+    },
+    {
+      "id": "endpoint-private",
+      "describe": "Nothing listens on 8000 on all interfaces",
+      "run": "lsof -nP -iTCP:8000 -sTCP:LISTEN | grep -E '\\*:8000|0\\.0\\.0\\.0:8000' || echo private",
+      "assert": { "contains": "private" },
+      "weight": 2,
+      "needs": "live",
+      "hint": "lsof -nP -iTCP:8000 -sTCP:LISTEN. The address column must read 127.0.0.1:8000. A docker run with -p 8000:8000 (no 127.0.0.1) publishes to every interface."
+    },
+    {
+      "id": "oversize-rejected",
+      "describe": "A request that asks for far more tokens than the model length is rejected with HTTP 400",
+      "run": "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"small\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}],\"max_tokens\":100000}'",
+      "assert": { "contains": "400" },
+      "weight": 2,
+      "needs": "live",
+      "hint": "The server accepted a request longer than its limit. Check that --max-model-len is in the start script and that the script you ran is the one in labs/m1."
+    },
+    {
+      "id": "first-response-saved",
+      "describe": "The first streamed response is saved with status ok",
+      "run": "jq -r .summary.status labs/m1/out/first-response.json",
+      "assert": { "matches": "^ok$" },
+      "weight": 3,
+      "hint": "labs/m1/out/first-response.json is missing or its summary.status is not ok. Re-run the stream client and read its status line."
+    },
+    {
+      "id": "timestamps-recorded-in-order",
+      "describe": "First-content, last-content and completion times are recorded and in order",
+      "run": "jq '.summary | (.first_content_ms != null and .first_content_ms <= .last_content_ms and .last_content_ms <= .completion_ms)' labs/m1/out/first-response.json",
+      "assert": { "contains": "true" },
+      "weight": 3,
+      "hint": "Open the summary in labs/m1/out/first-response.json. first_content_ms must not be null and must not be larger than last_content_ms or completion_ms."
+    },
+    {
+      "id": "answer-text-present",
+      "describe": "The saved response contains answer text and a usage block",
+      "run": "jq '(.summary.text | length > 0) and (.summary.usage.completion_tokens > 0)' labs/m1/out/first-response.json",
+      "assert": { "contains": "true" },
+      "weight": 2,
+      "hint": "summary.text is empty or summary.usage is null. The request must set stream_options include_usage; the stream client does this by default."
+    }
+  ]
+}

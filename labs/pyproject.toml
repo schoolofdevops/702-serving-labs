@@ -1,0 +1,13 @@
+[project]
+name = "serving-labs"
+version = "0.1.0"
+description = "Lab tools for the LLM inference serving course"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["tools/mock_server", "m1", "m2"]
+testpaths = ["tools/mock_server", "m1", "m2"]

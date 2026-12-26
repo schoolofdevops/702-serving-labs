@@ -1,0 +1,160 @@
+{
+  "checks": [
+    {
+      "id": "endpoint-answers",
+      "describe": "The endpoint answers its health path on loopback",
+      "run": "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/health",
+      "assert": {
+        "contains": "200"
+      },
+      "weight": 1,
+      "needs": "live",
+      "hint": "The endpoint terminal (m2/start-endpoint.sh) is not running or has not finished loading. Read its last lines."
+    },
+    {
+      "id": "chat-stream-ends-with-done",
+      "describe": "A streamed chat request ends with the end marker",
+      "run": "curl -N -s http://127.0.0.1:8000/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"small\",\"messages\":[{\"role\":\"user\",\"content\":\"Say hello.\"}],\"max_tokens\":12,\"stream\":true}' | tail -n 2",
+      "assert": {
+        "contains": "data: [DONE]"
+      },
+      "weight": 2,
+      "needs": "live",
+      "hint": "Run the chat curl from the lab and read the last lines. The stream must end with data: [DONE]. If it ends sooner, read the endpoint terminal for an error."
+    },
+    {
+      "id": "usage-chunk-has-empty-choices",
+      "describe": "With include_usage on, exactly one chunk carries usage and its choices list is empty",
+      "run": "curl -N -s http://127.0.0.1:8000/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"small\",\"messages\":[{\"role\":\"user\",\"content\":\"Say hello.\"}],\"max_tokens\":12,\"stream\":true,\"stream_options\":{\"include_usage\":true}}' | sed -n 's/^data: //p' | grep -v DONE | jq -s '[.[] | select(.usage != null and (.choices | length) == 0)] | length'",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 2,
+      "needs": "live",
+      "hint": "Look for the last data line before [DONE]. It should hold a usage object and \"choices\": []. The request must carry stream_options with include_usage set to true."
+    },
+    {
+      "id": "completion-format-answers",
+      "describe": "The completion path takes a prompt and answers in the completion format",
+      "run": "curl -s http://127.0.0.1:8000/v1/completions -H 'Content-Type: application/json' -d '{\"model\":\"small\",\"prompt\":\"Say hello.\",\"max_tokens\":4}' | jq -r .object",
+      "assert": {
+        "matches": "^text_completion$"
+      },
+      "weight": 2,
+      "needs": "live",
+      "hint": "POST to /v1/completions with a prompt field, not messages. The reply object should be text_completion and the text sits in choices[0].text."
+    },
+    {
+      "id": "too-long-rejected-with-four-fields",
+      "describe": "A request that asks for far more tokens than the model length is rejected with HTTP 400 and an error body",
+      "run": "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"small\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}],\"max_tokens\":100000}'",
+      "assert": {
+        "contains": "400"
+      },
+      "weight": 2,
+      "needs": "live",
+      "hint": "The server accepted a request longer than its limit. Check that --max-model-len is in the start script you ran (m2/start-endpoint.sh)."
+    },
+    {
+      "id": "schema-file-written",
+      "describe": "The schema file asks for a category and an urgent flag",
+      "run": "jq -c '[.required[], (.properties | keys[])] | unique' labs/m2/out/ticket.schema.json",
+      "assert": {
+        "contains": "[\"category\",\"urgent\"]"
+      },
+      "weight": 1,
+      "hint": "Open labs/m2/out/ticket.schema.json. It needs required: [category, urgent] and a properties object that names both."
+    },
+    {
+      "id": "enum-rule-catches-a-wrong-category",
+      "describe": "Your schema lists the allowed categories, and the client named a wrong category as a schema mismatch",
+      "run": "jq -s 'map(select(.failure == \"schema_mismatch\" and (.detail | contains(\"$.category\")))) | length >= 1' labs/m2/out/schema.jsonl",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 2,
+      "hint": "Open labs/m2/out/ticket.schema.json and add an enum list to the category line, then run the bad-schema command again with --records m2/out/schema.jsonl. The why line should name $.category."
+    },
+    {
+      "id": "plain-record-keeps-thinking-apart",
+      "describe": "The first record has thinking text and answer text in separate fields, and the answer does not contain the thinking",
+      "run": "head -n 1 labs/m2/out/records.jsonl | jq '. as $r | ($r.reasoning | length) > 0 and ($r.content | length) > 0 and (($r.content | contains($r.reasoning)) | not)'",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "Open the first line of labs/m2/out/records.jsonl. reasoning and content should both be filled and different. If reasoning is empty the endpoint sent no thinking field: on the GPU route check the reasoning parser flag in the start script."
+    },
+    {
+      "id": "schema-answer-recorded-ok",
+      "describe": "A schema request is recorded as ok, and its answer parses and holds the required fields",
+      "run": "jq -s 'map(select(.status == \"ok\" and (try (.content | fromjson | has(\"category\") and has(\"urgent\")) catch false))) | length >= 1' labs/m2/out/records.jsonl",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "No record has status ok with a JSON answer holding category and urgent. Re-run the client with --schema m2/out/ticket.schema.json and a --max-tokens large enough for the thinking and the JSON."
+    },
+    {
+      "id": "length-cut-recorded-with-raw-text",
+      "describe": "A reply cut at the token limit is recorded as length_cut and keeps its raw text",
+      "run": "jq -s 'map(select(.failure == \"length_cut\" and has(\"raw\"))) | length >= 1' labs/m2/out/records.jsonl",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "No record has failure length_cut. Run the client with --schema and a small --max-tokens so the reply stops at the limit, then read the failure line."
+    },
+    {
+      "id": "empty-answer-recorded",
+      "describe": "A request whose thinking used the whole limit is recorded as empty_answer",
+      "run": "jq -s 'map(select(.failure == \"empty_answer\" and (.reasoning | length) > 0)) | length >= 1' labs/m2/out/records.jsonl",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 2,
+      "hint": "No record has failure empty_answer. Run the client without a schema and with a --max-tokens small enough that only thinking text fits."
+    },
+    {
+      "id": "cancel-recorded",
+      "describe": "A cancelled request is recorded as cancelled, with no completion time and the number of events read",
+      "run": "jq -s 'map(select(.status == \"cancelled\" and .completion_ms == null and .events_before_cancel > 0)) | length >= 1' labs/m2/out/records.jsonl",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "No record has status cancelled. Run the client with --cancel-after 8 and read its status line."
+    },
+    {
+      "id": "cancel-reached-the-server",
+      "describe": "The mock server counted at least one cancelled request",
+      "run": "curl -s http://127.0.0.1:8000/mock/stats | jq '.cancelled >= 1'",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 2,
+      "needs": "mock route",
+      "hint": "curl localhost:8000/mock/stats. cancelled stays 0 if the connection was not closed or the server was restarted after the cancel. On the GPU route read the running-request metric in the optional section instead."
+    },
+    {
+      "id": "three-requests-three-times-and-first-event-tokens",
+      "describe": "Three requests are recorded ok, each with the three times in order and the tokens of the first event",
+      "run": "jq -s 'length == 3 and all(.[]; .status == \"ok\" and .first_content_ms <= .last_content_ms and .last_content_ms <= .completion_ms and .first_event_tokens != null)' labs/m2/out/three.jsonl",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "Open labs/m2/out/three.jsonl. It should hold exactly three lines. first_event_tokens is null unless the client ran with --logprobs. If the file has more than three lines, delete it and run the loop again."
+    },
+    {
+      "id": "record-table-prints",
+      "describe": "The record table prints one line per record and a summary",
+      "run": "uv run --project labs python labs/m2/show_records.py labs/m2/out/records.jsonl | tail -n 1",
+      "assert": {
+        "matches": "^\\d+ records: \\d+ ok, \\d+ cancelled, \\d+ failed$"
+      },
+      "weight": 1,
+      "hint": "Run m2/show_records.py on m2/out/records.jsonl from the labs folder and read its last line."
+    }
+  ]
+}
