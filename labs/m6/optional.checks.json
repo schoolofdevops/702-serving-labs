@@ -1,0 +1,54 @@
+{
+  "checks": [
+    {
+      "id": "classes-shared-prefix-raises-long-class-reuse",
+      "describe": "A stable shared prefix raises the reuse of the long class by at least 50 points",
+      "run": "jq -s '[.[] | select(.cls == \"long\")] | group_by(.prefix) | map({(.[0].prefix): ((map(.cached_tokens) | add) / (map(.prompt_tokens) | add))}) | add | .shared > (.distinct + 0.5)' labs/m6/out/classes.jsonl",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "labs/m6/out/classes.jsonl needs rows for both prefix choices (distinct and shared). Run the classes command once with each."
+    },
+    {
+      "id": "classes-every-request-answered",
+      "describe": "Every request of both classes finished with status ok",
+      "run": "jq -s 'all(.[]; .status == \"ok\")' labs/m6/out/classes.jsonl",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 1,
+      "hint": "A row with a status other than ok is a request that failed. Read its http_status and finish_reason in labs/m6/out/classes.jsonl."
+    },
+    {
+      "id": "field-first-loses-reuse",
+      "describe": "With the changing field at the top the template reuses under 10 percent",
+      "run": "jq -s '[.[] | select(.first_line | startswith(\"Session id\"))] | (map(.cached_tokens) | add) / (map(.prompt_tokens) | add) < 0.1' labs/m6/out/layout.jsonl",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "Edit labs/m6/out/template.txt so that the line Session id comes first, then run the layout command. The first line of the template is recorded in labs/m6/out/layout.jsonl."
+    },
+    {
+      "id": "restored-template-keeps-reuse-on-unseen-mix",
+      "describe": "The restored template reuses over 80 percent on a session mix it has not seen (seed 2)",
+      "run": "jq -s '[.[] | select(.seed == 2 and .first_line == \"{policy}\")] | (map(.cached_tokens) | add) / (map(.prompt_tokens) | add) > 0.8' labs/m6/out/layout.jsonl",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "Restore the line order of the shipped template, then run layout with --seed 2. Both the seed and the first line are recorded in labs/m6/out/layout.jsonl."
+    },
+    {
+      "id": "schema-answers-parse",
+      "describe": "Every request with a JSON schema returned JSON that has the required fields",
+      "run": "jq -s '[.[] | select(.mode == \"schema\") | .text] | all(.[]; try (fromjson | has(\"category\") and has(\"urgent\")) catch false)' labs/m6/out/json.jsonl",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 2,
+      "hint": "Open labs/m6/out/json.jsonl and read the text of the schema rows. A reply cut at the token limit does not parse: check finish_reason."
+    }
+  ]
+}

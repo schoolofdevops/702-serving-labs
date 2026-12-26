@@ -1,0 +1,31 @@
+{
+  "label": "vllm-adapter",
+  "base_url": "http://localhost:8017/vllm",
+  "cases": [
+    {
+      "id": "adapter-answers",
+      "passed": true,
+      "checks": [
+        {
+          "kind": "status",
+          "level": "arrives",
+          "passed": true,
+          "why": "HTTP 200"
+        },
+        {
+          "kind": "answer_contains",
+          "level": "right",
+          "passed": true,
+          "why": "the answer holds '[ticket adapter]'"
+        }
+      ],
+      "reply": {
+        "status": 200,
+        "finish_reason": "stop",
+        "answer": "[ticket adapter] Category: delivery. Priority: normal.",
+        "thinking_field": "reasoning",
+        "has_tool_call": false
+      }
+    }
+  ]
+}

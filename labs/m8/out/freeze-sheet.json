@@ -1,0 +1,70 @@
+{
+  "track": "small",
+  "model": {
+    "name": {
+      "value": "TBD-after-S0",
+      "pinned": false
+    },
+    "revision": {
+      "value": "TBD-after-S0",
+      "pinned": false
+    }
+  },
+  "images": {
+    "mock-a": {
+      "image": "none (stand-in engine)",
+      "version": "none",
+      "digest": {
+        "value": "none",
+        "pinned": true
+      }
+    },
+    "mock-b": {
+      "image": "none (stand-in engine)",
+      "version": "none",
+      "digest": {
+        "value": "none",
+        "pinned": true
+      }
+    }
+  },
+  "flags": {
+    "mock-a": [
+      "--slots 8"
+    ],
+    "mock-b": [
+      "--slots 8"
+    ]
+  },
+  "flags_sha256": {
+    "mock-a": "f0edbd7e61a69bd1f1618774c7e196637191edacf901dae76520e638f08b641e",
+    "mock-b": "f0edbd7e61a69bd1f1618774c7e196637191edacf901dae76520e638f08b641e"
+  },
+  "engines": [
+    "mock-a",
+    "mock-b"
+  ],
+  "sampling": {
+    "temperature": 0,
+    "seed": 0,
+    "ignore_eos": true,
+    "max_tokens": 48,
+    "prefix_cache": "on in both engines, cleared before each measured run",
+    "stream": true
+  },
+  "workloads": {
+    "chat": {
+      "sha256": "197d262b9d9c5a0ec511809a62d8c660eaf543a8689513511ff0ba4562933987",
+      "prompts": 20
+    },
+    "repeated-prefix": {
+      "sha256": "41741f35943a051e32b49cbbd430cd4c06168fc8355046c358d1f8ccfcbabb03",
+      "prompts": 20
+    }
+  },
+  "load_client": {
+    "name": "m8/paired_run.py",
+    "sha256": "d59cc883ad1a3a833dfa1cb51e6b40ef7b51332881042cd7e5cc46456ce31a77",
+    "pinned_real_track_client": "AIPerf v0.15.0"
+  }
+}

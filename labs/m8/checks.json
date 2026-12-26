@@ -1,0 +1,154 @@
+{
+  "checks": [
+    {
+      "id": "workloads-written",
+      "describe": "The chat workload holds 20 prompts, each with the code its answer must carry",
+      "run": "jq -s 'length == 20 and all(.[]; . as $i | $i.prompt | contains($i.expect))' labs/m8/out/workloads/chat.jsonl",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 1,
+      "hint": "Open labs/m8/out/workloads/chat.jsonl. Run m8/make_workloads.py again from the labs folder if the file is missing."
+    },
+    {
+      "id": "freeze-sheet-has-the-items",
+      "describe": "The freeze sheet holds the model, images, flags, sampling and workload hashes",
+      "run": "jq '[has(\"model\"),has(\"images\"),has(\"flags\"),has(\"sampling\"),has(\"workloads\")] | all' labs/m8/out/freeze-sheet.json",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 2,
+      "hint": "Open labs/m8/out/freeze-sheet.json. Run m8/freeze_sheet.py write again, with the two engines you will run."
+    },
+    {
+      "id": "freeze-sheet-hash-matches-the-file",
+      "describe": "The workload hash on the sheet is the hash of the workload file",
+      "run": "test \"$(jq -r .workloads.chat.sha256 labs/m8/out/freeze-sheet.json)\" = \"$(shasum -a 256 labs/m8/out/workloads/chat.jsonl | cut -d' ' -f1)\" && echo match",
+      "assert": {
+        "contains": "match"
+      },
+      "weight": 2,
+      "hint": "The sheet was written for a different workload file. Write the sheet again after the workloads."
+    },
+    {
+      "id": "freeze-sheet-verifies",
+      "describe": "The setup on this machine matches the freeze sheet",
+      "run": "uv run --project labs python labs/m8/freeze_sheet.py verify --sheet labs/m8/out/freeze-sheet.json --workloads-dir labs/m8/out/workloads",
+      "assert": {
+        "contains": "the setup matches"
+      },
+      "weight": 2,
+      "hint": "The command names each difference. A changed flags file or a rewritten workload changes the sheet's hashes."
+    },
+    {
+      "id": "second-run-starts-warm",
+      "describe": "A second run of the same prompts, with no clear step, has a lower time to first token than the first",
+      "run": "jq -s '.[1].summary.ttft_p50_ms < .[0].summary.ttft_p50_ms' labs/m8/out/scratch/*-chat-1.json labs/m8/out/scratch/*-chat-2.json",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "Compare ttft p50 in labs/m8/out/scratch/ run 1 and run 2. Both must use --no-clear, and run 1 must follow a fresh server start."
+    },
+    {
+      "id": "clear-step-restores-the-cold-start",
+      "describe": "The run after a clear step is slower than the warm run, and the clear step is recorded",
+      "run": "jq -s '.[0].cache_reset.done and (.[0].summary.ttft_p50_ms > .[1].summary.ttft_p50_ms)' labs/m8/out/scratch/*-chat-3.json labs/m8/out/scratch/*-chat-2.json",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "Run 3 in the scratch folder is the run without --no-clear. Its cache_reset.done must be true and its ttft p50 above run 2's."
+    },
+    {
+      "id": "paired-pass-covers-both-engines-and-workloads",
+      "describe": "One run of each engine on each workload is recorded",
+      "run": "jq -s 'map(.engine + \"/\" + .workload) | unique | length' labs/m8/out/runs/*-1.json",
+      "assert": {
+        "matches": "^4$"
+      },
+      "weight": 3,
+      "hint": "List labs/m8/out/runs. You need run 1 of each engine on chat and on repeated-prefix: four files ending in -1.json."
+    },
+    {
+      "id": "each-pass-warmed-up-and-cleared",
+      "describe": "Every run warmed up with 3 requests and cleared the cache before it was measured",
+      "run": "jq -s 'all(.[]; .cache_reset.done and .warmup_requests == 3)' labs/m8/out/runs/*-1.json",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "A run without a warm-up or a clear step was recorded: run it again without --no-warmup or --no-clear."
+    },
+    {
+      "id": "every-request-counted",
+      "describe": "Every run counts 20 requests, and ok + failed + wrong is 20",
+      "run": "jq -s 'all(.[]; .summary.sent == 20 and (.summary.ok + .summary.failed + .summary.wrong) == 20)' labs/m8/out/runs/*-1.json",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 2,
+      "hint": "Open one run record and read the summary block: sent must equal ok plus failed plus wrong."
+    },
+    {
+      "id": "paired-pass-is-clean",
+      "describe": "No run in the paired pass has a failed or a wrong answer",
+      "run": "jq -s 'all(.[]; .summary.failed == 0 and .summary.wrong == 0)' labs/m8/out/runs/*-1.json",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "Read the 'not ok' lines of the run that printed them. A wrong answer or length points at the engine flags or the engine's handling of ignore_eos."
+    },
+    {
+      "id": "same-settings-on-both-engines",
+      "describe": "Both engines ran each workload with the same settings",
+      "run": "jq -s 'group_by(.workload) | all(.[]; (map(.settings_hash) | unique | length) == 1)' labs/m8/out/runs/*-1.json",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "The settings_hash differs between engines on one workload: the arrival mode, the warm-up count or the clear step was not the same."
+    },
+    {
+      "id": "broken-run-keeps-its-count",
+      "describe": "The run against the faulty engine counts all 20 requests and names the wrong answers",
+      "run": "jq '.summary.sent == 20 and .summary.wrong >= 1 and .summary.ok < 20' labs/m8/out/broken/*-chat-1.json",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "Start the engine with --wrong-every 5 and run the chat workload with --out-dir m8/out/broken."
+    },
+    {
+      "id": "reader-refuses-the-broken-run",
+      "describe": "The reader says the run with wrong answers is not comparable",
+      "run": "uv run --project labs python labs/m8/read_runs.py labs/m8/out/runs/*-chat-1.json labs/m8/out/broken/*-chat-1.json",
+      "assert": {
+        "contains": "not comparable"
+      },
+      "weight": 3,
+      "hint": "Pass the clean run of the other engine and the broken run to m8/read_runs.py in one command."
+    },
+    {
+      "id": "one-pass-supports-no-claim",
+      "describe": "The reader says one run of each engine supports no claim",
+      "run": "uv run --project labs python labs/m8/read_runs.py labs/m8/out/runs/*-chat-1.json --workload chat",
+      "assert": {
+        "contains": "no spread, so no claim"
+      },
+      "weight": 2,
+      "hint": "Read the reading line for chat. One run of each engine has no spread."
+    },
+    {
+      "id": "evidence-table-written",
+      "describe": "The evidence table has a row for each workload with the decision cells left blank",
+      "run": "awk '/____/{n++} END{print n}' labs/m8/out/evidence-table.md",
+      "assert": {
+        "matches": "^2$"
+      },
+      "weight": 2,
+      "hint": "Open labs/m8/out/evidence-table.md. Run m8/read_runs.py m8/out/runs --table m8/out/evidence-table.md again."
+    }
+  ]
+}

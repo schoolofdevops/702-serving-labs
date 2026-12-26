@@ -1,0 +1,44 @@
+{
+  "checks": [
+    {
+      "id": "kv-budget-file-written",
+      "describe": "The hand-in budget file holds bytes per token and blocks for the chosen context and concurrency",
+      "run": "cd labs && jq -c '[.bytes_per_token, .blocks_total]' m5/out/kv-budget.json",
+      "assert": {
+        "matches": "^\\[\\d+,\\d+\\]$"
+      },
+      "weight": 2,
+      "hint": "Run kv_budget.py budget with --out m5/out/kv-budget.json from the labs folder."
+    },
+    {
+      "id": "bytes-per-token-matches-the-formula",
+      "describe": "The saved bytes per token equals 2 x layers x kv heads x head dim x bytes per number",
+      "run": "cd labs && jq '.bytes_per_token == (2 * 24 * 2 * 64 * 2)' m5/out/kv-budget.json",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 2,
+      "hint": "The worked example uses 24 layers, 2 kv heads, head dim 64 and 2 bytes per number: 12,288 bytes per token. If you used other numbers, change this check to match them."
+    },
+    {
+      "id": "pool-estimate-rises-with-the-fraction",
+      "describe": "A memory fraction of 0.90 predicts 384,477 blocks for the worked inputs",
+      "run": "cd labs && uv run python m5/kv_budget.py pool --gpu-gib 24 --fraction 0.90 --weights-gib 1 --overhead-gib 3 --bytes-per-token 12288 --block-size 4 --context 4096",
+      "assert": {
+        "contains": "pool: 384,477 blocks"
+      },
+      "weight": 1,
+      "hint": "Run the pool command with the inputs from the section (24 GiB, fraction 0.90, weights 1 GiB, overhead 3 GiB, 12,288 bytes per token, blocks of 4). If your inputs differ, the block count differs: change this check to your own number."
+    },
+    {
+      "id": "half-the-context-doubles-the-requests",
+      "describe": "A context of 2,048 tokens fits twice as many requests as 4,096",
+      "run": "cd labs && uv run python m5/kv_budget.py pool --gpu-gib 24 --fraction 0.90 --weights-gib 1 --overhead-gib 3 --bytes-per-token 12288 --block-size 4 --context 2048",
+      "assert": {
+        "contains": "room for 750 requests of 2,048 tokens"
+      },
+      "weight": 1,
+      "hint": "The pool of blocks stays the same when only the context changes. The number of requests that fit is the pool divided by the blocks one request needs."
+    }
+  ]
+}

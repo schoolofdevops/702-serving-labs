@@ -1,0 +1,16 @@
+{
+  "cases": [
+    {
+      "id": "final-answer-not-cut-off",
+      "request": {
+        "messages": [{ "role": "user", "content": "Say hello." }],
+        "max_tokens": 200
+      },
+      "checks": [
+        { "kind": "status", "equals": 200 },
+        { "kind": "finish_reason", "equals": "stop" },
+        { "kind": "answer_not_empty" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+{policy}
+Session id: {session}
+Customer plan: {plan}

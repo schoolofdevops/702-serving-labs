@@ -1,0 +1,83 @@
+{
+  "cases": [
+    {
+      "id": "plain-chat",
+      "request": {
+        "messages": [{ "role": "user", "content": "Say hello." }],
+        "max_tokens": 200
+      },
+      "checks": [
+        { "kind": "status", "equals": 200 },
+        { "kind": "finish_reason", "equals": "stop" },
+        { "kind": "answer_not_empty" }
+      ]
+    },
+    {
+      "id": "tool-call-made",
+      "request": {
+        "messages": [{ "role": "user", "content": "Where is order 1042?" }],
+        "max_tokens": 200,
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_order_status",
+              "description": "Look up the status of one order.",
+              "parameters": {
+                "type": "object",
+                "required": ["order_id"],
+                "properties": { "order_id": { "type": "integer" } }
+              }
+            }
+          }
+        ]
+      },
+      "checks": [
+        { "kind": "status", "equals": 200 },
+        { "kind": "finish_reason", "equals": "tool_calls" },
+        { "kind": "tool_call_name", "equals": "get_order_status" },
+        { "kind": "tool_args_parse" },
+        { "kind": "tool_args_schema" }
+      ]
+    },
+    {
+      "id": "stop-string",
+      "request": {
+        "messages": [{ "role": "user", "content": "Tell me the steps for my order." }],
+        "max_tokens": 200,
+        "stop": ["on its way"]
+      },
+      "checks": [
+        { "kind": "status", "equals": 200 },
+        { "kind": "finish_reason", "equals": "stop" },
+        { "kind": "answer_not_contains", "text": "on its way" },
+        { "kind": "answer_not_empty" }
+      ]
+    },
+    {
+      "id": "thinking-split",
+      "request": {
+        "messages": [{ "role": "user", "content": "Say hello." }],
+        "max_tokens": 200
+      },
+      "checks": [
+        { "kind": "status", "equals": 200 },
+        { "kind": "reasoning_field_filled", "field": "reasoning" },
+        { "kind": "answer_not_empty" }
+      ]
+    },
+    {
+      "id": "thinking-off",
+      "request": {
+        "messages": [{ "role": "user", "content": "Say hello." }],
+        "max_tokens": 200,
+        "chat_template_kwargs": { "enable_thinking": false }
+      },
+      "checks": [
+        { "kind": "status", "equals": 200 },
+        { "kind": "no_reasoning" },
+        { "kind": "answer_not_empty" }
+      ]
+    }
+  ]
+}

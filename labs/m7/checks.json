@@ -1,0 +1,119 @@
+{
+  "checks": [
+    {
+      "id": "stand-in-answers",
+      "describe": "The endpoint answers its health path on loopback",
+      "run": "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/health",
+      "assert": {
+        "contains": "200"
+      },
+      "weight": 1,
+      "needs": "live",
+      "hint": "The endpoint terminal (m7/start-stand-in.sh) is not running. Start it in its own terminal and read its first line."
+    },
+    {
+      "id": "vllm-side-names-the-thinking-field-reasoning",
+      "describe": "The vllm side puts the thinking text in a field named reasoning",
+      "run": "curl -s -H 'Content-Type: application/json' http://127.0.0.1:8000/vllm/v1/chat/completions -d '{\"model\":\"small\",\"messages\":[{\"role\":\"user\",\"content\":\"Say hello.\"}],\"max_tokens\":200}' | jq -c '.choices[0].message | keys'",
+      "assert": {
+        "contains": "\"reasoning\""
+      },
+      "weight": 2,
+      "needs": "live",
+      "hint": "Run the vllm chat curl from Part B and read the keys of the message. The thinking field should be reasoning."
+    },
+    {
+      "id": "sglang-side-names-the-thinking-field-reasoning-content",
+      "describe": "The sglang side puts the thinking text in a field named reasoning_content",
+      "run": "curl -s -H 'Content-Type: application/json' http://127.0.0.1:8000/sglang/v1/chat/completions -d '{\"model\":\"small\",\"messages\":[{\"role\":\"user\",\"content\":\"Say hello.\"}],\"max_tokens\":200}' | jq -c '.choices[0].message | keys'",
+      "assert": {
+        "contains": "\"reasoning_content\""
+      },
+      "weight": 2,
+      "needs": "live",
+      "hint": "Run the sglang chat curl from Part B and read the keys of the message. The thinking field should be reasoning_content."
+    },
+    {
+      "id": "thinking-case-reads-both-field-names",
+      "describe": "The thinking-split case accepts both field names",
+      "run": "jq -c '.cases[] | select(.id == \"thinking-split\") | .checks[] | select(.kind == \"reasoning_field_filled\") | .field | sort' labs/m7/cases.json",
+      "assert": {
+        "contains": "[\"reasoning\",\"reasoning_content\"]"
+      },
+      "weight": 3,
+      "hint": "Open labs/m7/cases.json, find the thinking-split case and change field to a list of both names: [\"reasoning\", \"reasoning_content\"]."
+    },
+    {
+      "id": "baseline-run-on-vllm-recorded",
+      "describe": "The baseline run on the vllm side is saved with every case passing",
+      "run": "jq -s '.[0] | .label == \"vllm\" and (.cases | length) >= 7 and all(.cases[]; .passed)' labs/m7/out/vllm.json",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "Run the suite on the vllm side with all three case files (cases.json, wrong-argument.json, empty-answer.json) and read the last line. labs/m7/out/vllm.json holds the result."
+    },
+    {
+      "id": "wrong-argument-case-checks-the-value",
+      "describe": "The wrong-argument case asks for order_id 1042 in its last check",
+      "run": "jq -r '.cases[0].checks[-1] | \"\\(.kind) \\(.name)=\\(.value)\"' labs/m7/out/wrong-argument.json",
+      "assert": {
+        "contains": "tool_arg_equals order_id=1042"
+      },
+      "weight": 3,
+      "hint": "Open labs/m7/out/wrong-argument.json. The last check of the case should be kind tool_arg_equals with name order_id and value 1042."
+    },
+    {
+      "id": "wrong-argument-fails-only-at-the-right-level-on-sglang",
+      "describe": "On the sglang side the wrong-argument case passes three levels and fails the fourth",
+      "run": "jq -c '[.cases[] | select(.id == \"tool-call-right-order\") | .checks[] | select(.passed | not) | .level] | unique' labs/m7/out/sglang.json",
+      "assert": {
+        "matches": "^\\[\"right\"\\]$"
+      },
+      "weight": 3,
+      "needs": "stand-in route",
+      "hint": "Run the suite on the sglang side with the wrong-argument file. The failing check should sit on the right level, with arrives, parses and fits all ok."
+    },
+    {
+      "id": "wrong-argument-case-passes-on-vllm",
+      "describe": "The same case passes on the vllm side",
+      "run": "jq '.cases[] | select(.id == \"tool-call-right-order\") | .passed' labs/m7/out/vllm.json",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 2,
+      "hint": "labs/m7/out/vllm.json has no passing tool-call-right-order case. Run the vllm suite again with all three case files."
+    },
+    {
+      "id": "empty-answer-case-checks-for-a-final-answer",
+      "describe": "The empty-answer case checks that a final answer exists",
+      "run": "jq -c '[.cases[0].checks[].kind] | index(\"answer_not_empty\") != null' labs/m7/out/empty-answer.json",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "Open labs/m7/out/empty-answer.json. The case needs a check of kind answer_not_empty."
+    },
+    {
+      "id": "empty-answer-case-passes-with-room-to-think",
+      "describe": "With a limit large enough for the thinking, the empty-answer case passes on both sides",
+      "run": "jq -s 'map(.cases[] | select(.id == \"final-answer-not-cut-off\") | .passed) | all' labs/m7/out/vllm.json labs/m7/out/sglang.json",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "Raise max_tokens in labs/m7/out/empty-answer.json until the thinking and the answer both fit, then run both sides again."
+    },
+    {
+      "id": "compare-names-one-difference",
+      "describe": "The comparison of the last two runs names exactly one case that differs",
+      "run": "uv run --project labs python labs/m7/behaviour_suite.py compare labs/m7/out/vllm.json labs/m7/out/sglang.json | tail -n 1",
+      "assert": {
+        "matches": "^1 of 7 cases differ$"
+      },
+      "weight": 3,
+      "needs": "stand-in route",
+      "hint": "Run the compare command from Part G. If more cases differ, a case still fails for a reason you have not fixed; if none differs, check that the stand-in was started without --no-planted-fault."
+    }
+  ]
+}

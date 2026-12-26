@@ -1,0 +1,46 @@
+{
+  "checks": [
+    {
+      "id": "chunked-prefill-caps-the-stall",
+      "describe": "With chunks the streaming requests' longest gap is under 60 ms; in one pass it is over 100 ms",
+      "run": "cd labs && uv run python m4/replay.py --workload m4/workload-long-prompt.json --seats 6 --budget 40 --json | jq '.requests[0].longest_gap_ms' && uv run python m4/replay.py --workload m4/workload-long-prompt.json --seats 6 --budget 40 --no-chunked --json | jq '.requests[0].longest_gap_ms'",
+      "assert": {
+        "matches": "^50\\n135$"
+      },
+      "weight": 3,
+      "hint": "Run the two replays of the chunked-prefill section. Chunked: 50 ms. One pass: 135 ms. These are made-up milliseconds of the toy cost model."
+    },
+    {
+      "id": "long-prompt-first-token-later-with-chunks",
+      "describe": "The long prompt gets its first token in round 7 with chunks and in round 4 in one pass",
+      "run": "cd labs && uv run python m4/replay.py --workload m4/workload-long-prompt.json --seats 6 --budget 40 --json | jq '.requests[5].first_token_round' && uv run python m4/replay.py --workload m4/workload-long-prompt.json --seats 6 --budget 40 --no-chunked --json | jq '.requests[5].first_token_round'",
+      "assert": {
+        "matches": "^7\\n4$"
+      },
+      "weight": 2,
+      "hint": "The chunked run reads 35 tokens a round (budget 40 minus 5 streaming requests) and needs rounds 4 to 7. The one-pass run reads all 120 in round 4."
+    },
+    {
+      "id": "low-rates-share-one-latency",
+      "describe": "At 1 and 2 requests a second the median time to first token is under 400 ms; at 5 it is over 600 ms",
+      "run": "cd labs && uv run python m4/send_load.py --rate 1 --count 8 && uv run python m4/send_load.py --rate 5 --count 12",
+      "assert": {
+        "matches": "median [0-3]\\d\\d ms[^\\n]*\\n[^\\n]*median ([6-9]\\d\\d|\\d{4,}) ms"
+      },
+      "weight": 3,
+      "needs": "live",
+      "hint": "Run the rate experiment against the toy engine started with default limits. Below about 2.5 requests a second the median stays near one round (300 ms)."
+    },
+    {
+      "id": "more-seats-lifts-running-above-three",
+      "describe": "With 6 seats the engine runs more than 3 requests at once (peak read from the table)",
+      "run": "cd labs && uv run python m4/send_seven.py --poll-s 0.1 | awk 'NR > 1 && $2 ~ /^[0-9]+$/ && $2 > m {m = $2} END {print (m > 3) ? \"above three\" : \"three or fewer\"}'",
+      "assert": {
+        "contains": "above three"
+      },
+      "weight": 2,
+      "needs": "live",
+      "hint": "Start the engine with SEATS=6 ./m4/start-engine.sh toy and send the seven requests again. The running column should reach 4."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+# One flag per line. start-engine.sh reads this file and so does the freeze sheet.
+# SGLang keeps its radix cache on by default; no flag turns it on.
+--served-model-name small
+--context-length 4096
+--random-seed 0
+--enable-metrics
+# The memory fraction counts weights plus the notes pool; vLLM's counts more. The number is chosen
+# so that the room for notes matches vLLM's, measured on the reference GPU. Until then: TBD-after-S0.
+--mem-fraction-static TBD-after-S0

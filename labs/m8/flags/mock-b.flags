@@ -1,0 +1,2 @@
+# A stand-in for the second engine: it clears its cache with /flush_cache.
+--slots 8

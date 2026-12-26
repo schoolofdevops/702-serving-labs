@@ -1,0 +1,16 @@
+{
+  "cases": [
+    {
+      "id": "adapter-answers",
+      "request": {
+        "model": "{adapter_model}",
+        "messages": [{ "role": "user", "content": "Where is my order?" }],
+        "max_tokens": 200
+      },
+      "checks": [
+        { "kind": "status", "equals": 200 },
+        { "kind": "answer_contains", "text": "[ticket adapter]" }
+      ]
+    }
+  ]
+}

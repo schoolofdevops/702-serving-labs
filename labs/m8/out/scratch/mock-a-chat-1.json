@@ -1,0 +1,256 @@
+{
+ "engine": "mock-a",
+ "workload": "chat",
+ "workload_sha256": "197d262b9d9c5a0ec511809a62d8c660eaf543a8689513511ff0ba4562933987",
+ "run_index": 1,
+ "mode": "concurrency=4",
+ "settings": {
+  "max_tokens": 48,
+  "temperature": 0,
+  "seed": 0,
+  "ignore_eos": true
+ },
+ "settings_hash": "965206b443bf8433e29b5cf4ef275a2f912e0b50ca756def0e56dbc255b573f9",
+ "warmup_requests": 0,
+ "cache_reset": {
+  "done": false,
+  "detail": "not cleared (--no-clear)"
+ },
+ "note": "",
+ "started_at": "2026-12-26T15:56:31+00:00",
+ "summary": {
+  "sent": 20,
+  "ok": 20,
+  "failed": 0,
+  "wrong": 0,
+  "ttft_p50_ms": 92.701,
+  "ttft_p95_ms": 95.801,
+  "itl_mean_ms": 7.448,
+  "wall_s": 2.219,
+  "client_cpu_pct": 2.5,
+  "send_lag_max_ms": null
+ },
+ "requests": [
+  {
+   "id": "chat-1",
+   "status": "ok",
+   "failure": null,
+   "why": "",
+   "ttft_ms": 92.701,
+   "e2e_ms": 446.757,
+   "itl_ms": 7.533,
+   "output_tokens": 48,
+   "send_lag_ms": null
+  },
+  {
+   "id": "chat-2",
+   "status": "ok",
+   "failure": null,
+   "why": "",
+   "ttft_ms": 95.061,
+   "e2e_ms": 445.752,
+   "itl_ms": 7.462,
+   "output_tokens": 48,
+   "send_lag_ms": null
+  },
+  {
+   "id": "chat-3",
+   "status": "ok",
+   "failure": null,
+   "why": "",
+   "ttft_ms": 92.363,
+   "e2e_ms": 437.705,
+   "itl_ms": 7.348,
+   "output_tokens": 48,
+   "send_lag_ms": null
+  },
+  {
+   "id": "chat-4",
+   "status": "ok",
+   "failure": null,
+   "why": "",
+   "ttft_ms": 92.325,
+   "e2e_ms": 439.94,
+   "itl_ms": 7.396,
+   "output_tokens": 48,
+   "send_lag_ms": null
+  },
+  {
+   "id": "chat-5",
+   "status": "ok",
+   "failure": null,
+   "why": "",
+   "ttft_ms": 95.801,
+   "e2e_ms": 453.803,
+   "itl_ms": 7.617,
+   "output_tokens": 48,
+   "send_lag_ms": null
+  },
+  {
+   "id": "chat-6",
+   "status": "ok",
+   "failure": null,
+   "why": "",
+   "ttft_ms": 94.844,
+   "e2e_ms": 444.965,
+   "itl_ms": 7.449,
+   "output_tokens": 48,
+   "send_lag_ms": null
+  },
+  {
+   "id": "chat-7",
+   "status": "ok",
+   "failure": null,
+   "why": "",
+   "ttft_ms": 90.45,
+   "e2e_ms": 438.746,
+   "itl_ms": 7.411,
+   "output_tokens": 48,
+   "send_lag_ms": null
+  },
+  {
+   "id": "chat-8",
+   "status": "ok",
+   "failure": null,
+   "why": "",
+   "ttft_ms": 90.865,
+   "e2e_ms": 449.12,
+   "itl_ms": 7.622,
+   "output_tokens": 48,
+   "send_lag_ms": null
+  },
+  {
+   "id": "chat-9",
+   "status": "ok",
+   "failure": null,
+   "why": "",
+   "ttft_ms": 93.174,
+   "e2e_ms": 450.781,
+   "itl_ms": 7.609,
+   "output_tokens": 48,
+   "send_lag_ms": null
+  },
+  {
+   "id": "chat-10",
+   "status": "ok",
+   "failure": null,
+   "why": "",
+   "ttft_ms": 92.828,
+   "e2e_ms": 452.836,
+   "itl_ms": 7.66,
+   "output_tokens": 48,
+   "send_lag_ms": null
+  },
+  {
+   "id": "chat-11",
+   "status": "ok",
+   "failure": null,
+   "why": "",
+   "ttft_ms": 88.079,
+   "e2e_ms": 443.008,
+   "itl_ms": 7.552,
+   "output_tokens": 48,
+   "send_lag_ms": null
+  },
+  {
+   "id": "chat-12",
+   "status": "ok",
+   "failure": null,
+   "why": "",
+   "ttft_ms": 90.269,
+   "e2e_ms": 450.063,
+   "itl_ms": 7.655,
+   "output_tokens": 48,
+   "send_lag_ms": null
+  },
+  {
+   "id": "chat-13",
+   "status": "ok",
+   "failure": null,
+   "why": "",
+   "ttft_ms": 96.005,
+   "e2e_ms": 431.567,
+   "itl_ms": 7.14,
+   "output_tokens": 48,
+   "send_lag_ms": null
+  },
+  {
+   "id": "chat-14",
+   "status": "ok",
+   "failure": null,
+   "why": "",
+   "ttft_ms": 95.724,
+   "e2e_ms": 431.48,
+   "itl_ms": 7.144,
+   "output_tokens": 48,
+   "send_lag_ms": null
+  },
+  {
+   "id": "chat-15",
+   "status": "ok",
+   "failure": null,
+   "why": "",
+   "ttft_ms": 93.129,
+   "e2e_ms": 424.544,
+   "itl_ms": 7.051,
+   "output_tokens": 48,
+   "send_lag_ms": null
+  },
+  {
+   "id": "chat-16",
+   "status": "ok",
+   "failure": null,
+   "why": "",
+   "ttft_ms": 95.458,
+   "e2e_ms": 426.046,
+   "itl_ms": 7.034,
+   "output_tokens": 48,
+   "send_lag_ms": null
+  },
+  {
+   "id": "chat-17",
+   "status": "ok",
+   "failure": null,
+   "why": "",
+   "ttft_ms": 89.249,
+   "e2e_ms": 448.185,
+   "itl_ms": 7.637,
+   "output_tokens": 48,
+   "send_lag_ms": null
+  },
+  {
+   "id": "chat-18",
+   "status": "ok",
+   "failure": null,
+   "why": "",
+   "ttft_ms": 93.369,
+   "e2e_ms": 445.829,
+   "itl_ms": 7.499,
+   "output_tokens": 48,
+   "send_lag_ms": null
+  },
+  {
+   "id": "chat-19",
+   "status": "ok",
+   "failure": null,
+   "why": "",
+   "ttft_ms": 92.592,
+   "e2e_ms": 451.334,
+   "itl_ms": 7.633,
+   "output_tokens": 48,
+   "send_lag_ms": null
+  },
+  {
+   "id": "chat-20",
+   "status": "ok",
+   "failure": null,
+   "why": "",
+   "ttft_ms": 88.156,
+   "e2e_ms": 440.833,
+   "itl_ms": 7.504,
+   "output_tokens": 48,
+   "send_lag_ms": null
+  }
+ ],
+ "path": "m8/out/scratch/mock-a-chat-1.json"
+}

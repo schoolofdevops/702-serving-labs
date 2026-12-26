@@ -1,0 +1,8 @@
+# One flag per line. start-engine.sh reads this file and so does the freeze sheet.
+--served-model-name small
+--max-model-len 4096
+--seed 0
+--enable-prefix-caching
+# The memory fraction is chosen so that both engines get the same room for notes (the KV cache).
+# It is measured on the reference GPU and written here; until then it stays TBD-after-S0.
+--gpu-memory-utilization TBD-after-S0

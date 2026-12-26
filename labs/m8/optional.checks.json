@@ -1,0 +1,115 @@
+{
+  "checks": [
+    {
+      "id": "three-runs-each",
+      "describe": "Each engine has three baseline runs on each workload",
+      "run": "jq -s 'map(select(.note == \"\")) | group_by(.engine + \"/\" + .workload) | map(length) | unique' -c labs/m8/out/runs/*.json",
+      "assert": {
+        "contains": "[3]"
+      },
+      "weight": 3,
+      "hint": "Run m8/alternate_runs.py with the four steps the section lists. The core pass was run 1 of each."
+    },
+    {
+      "id": "order-alternated",
+      "describe": "The chat runs started in alternating order: first engine, second, second, first, first, second",
+      "run": "jq -s 'map(select(.note == \"\" and .workload == \"chat\")) | sort_by(.started_at) | map(.engine) | (.[0] != .[1] and .[1] == .[2] and .[2] != .[3] and .[3] == .[4] and .[4] != .[5])' labs/m8/out/runs/*.json",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "Sort the chat run files by started_at. The engines should read a b b a a b."
+    },
+    {
+      "id": "reader-names-a-result-with-spread",
+      "describe": "With three runs each, the reader names either overlapping spreads or a level-2 result",
+      "run": "uv run --project labs python labs/m8/read_runs.py labs/m8/out/runs",
+      "assert": {
+        "matches": "inconclusive on this load|Evidence level 2"
+      },
+      "weight": 3,
+      "hint": "Read the reading lines of m8/read_runs.py m8/out/runs."
+    },
+    {
+      "id": "burst-run-recorded-with-the-client-kept-up",
+      "describe": "The high-rate run is recorded, and its client had no long send lag and spare CPU",
+      "run": "jq '.mode == \"rate=2000/s\" and .summary.send_lag_max_ms < 250 and .summary.client_cpu_pct < 90' labs/m8/out/burst/*-chat-1.json",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 2,
+      "hint": "Run m8/alternate_runs.py with --rate 2000 and --out-dir m8/out/burst. A client at its limit shows a long send lag or a CPU near 100%."
+    },
+    {
+      "id": "mixed-arrival-modes-refused",
+      "describe": "The reader refuses to compare a rate run with a concurrency run",
+      "run": "uv run --project labs python labs/m8/read_runs.py labs/m8/out/burst labs/m8/out/runs/*-chat-1.json",
+      "assert": {
+        "contains": "settings differ"
+      },
+      "weight": 2,
+      "hint": "Pass the burst folder and one clean concurrency run of the other engine."
+    },
+    {
+      "id": "longer-input-raises-time-to-first-token",
+      "describe": "With the same request rate, longer inputs raise time to first token on both engines",
+      "run": "jq -s 'group_by(.engine) | all(.[]; (map(select(.workload == \"chat-long\"))[0].summary.ttft_p50_ms) > (map(select(.workload == \"chat\"))[0].summary.ttft_p50_ms))' labs/m8/out/switch/*.json",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "Open the run records in labs/m8/out/switch. Both workloads must be run at the same --rate."
+    },
+    {
+      "id": "same-rate-on-both-workloads",
+      "describe": "Both workloads ran at the same rate",
+      "run": "jq -s 'map(.mode) | unique' -c labs/m8/out/switch/*.json",
+      "assert": {
+        "contains": "[\"rate=8/s\"]"
+      },
+      "weight": 2,
+      "hint": "Run both workloads with --rate 8 in one command."
+    },
+    {
+      "id": "tuning-effort-equal",
+      "describe": "Both engines have the same number of tuning tries, and the report names whether each helped",
+      "run": "uv run --project labs python labs/m8/tuning_report.py labs/m8/out/runs",
+      "assert": {
+        "matches": "equal effort: tries per engine: \\S+ 1, \\S+ 1"
+      },
+      "weight": 3,
+      "hint": "Run the tuning try on both engines with the same --note, then read m8/tuning_report.py again."
+    },
+    {
+      "id": "a-try-that-did-not-help-is-reported",
+      "describe": "The tuning report shows at least one try that did not help",
+      "run": "uv run --project labs python labs/m8/tuning_report.py labs/m8/out/runs",
+      "assert": {
+        "contains": "did not help"
+      },
+      "weight": 2,
+      "hint": "A try that changed nothing stays in the table as a result. Check that the note is on the run records."
+    },
+    {
+      "id": "fresh-setup-matches-the-sheet",
+      "describe": "A fresh copy of the labs folder matches your freeze sheet",
+      "run": "S=\"$PWD/labs/m8/out/freeze-sheet.json\"; cd \"${FRESH_LABS:-$HOME/fresh-labs}/labs\" && uv run python m8/freeze_sheet.py verify --sheet \"$S\"",
+      "assert": {
+        "contains": "the setup matches"
+      },
+      "weight": 3,
+      "hint": "In the fresh clone run m8/make_workloads.py first, so the workload hashes exist, then verify.",
+      "needs": "fresh clone"
+    },
+    {
+      "id": "decision-page-has-a-section-per-workload",
+      "describe": "The decision page has a section for each workload and blanks for you to fill",
+      "run": "jq -n --rawfile t labs/m8/out/decision.md '($t | contains(\"## chat\")) and ($t | contains(\"## repeated-prefix\")) and ($t | contains(\"____\"))'",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 2,
+      "hint": "Run m8/read_runs.py m8/out/runs --decision m8/out/decision.md."
+    }
+  ]
+}

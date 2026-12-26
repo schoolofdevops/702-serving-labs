@@ -1,0 +1,46 @@
+{
+  "checks": [
+    {
+      "id": "log-line-received-in-source",
+      "describe": "The log line for a received request is in the pinned source",
+      "run": "grep -n \"Received request %s\" vllm-src/vllm/entrypoints/serve/utils/request_logger.py",
+      "assert": { "contains": "Received request" },
+      "weight": 1,
+      "hint": "The line is in vllm/entrypoints/serve/utils/request_logger.py, function log_inputs."
+    },
+    {
+      "id": "log-line-added-in-source",
+      "describe": "The log line for a request handed to the engine core is in the pinned source",
+      "run": "grep -n \"Added request %s\" vllm-src/vllm/v1/engine/async_llm.py",
+      "assert": { "contains": "Added request" },
+      "weight": 1,
+      "hint": "The line is in vllm/v1/engine/async_llm.py, at the end of add_request."
+    },
+    {
+      "id": "log-line-running-waiting-in-source",
+      "describe": "The periodic stats line with the running and waiting counts is in the pinned source",
+      "run": "grep -n \"Waiting: %d reqs\" vllm-src/vllm/v1/metrics/loggers.py",
+      "assert": { "contains": "Waiting" },
+      "weight": 1,
+      "hint": "The line is in vllm/v1/metrics/loggers.py, function log of LoggingStatLogger."
+    },
+    {
+      "id": "live-log-shows-a-received-request",
+      "describe": "On a live server started with request logging, the log holds a Received request line",
+      "run": "docker logs m3-vllm 2>&1 | grep -c \"Received request\"",
+      "assert": { "matches": "^[1-9][0-9]*$" },
+      "weight": 2,
+      "needs": "live",
+      "hint": "GPU route only. Start the server with m3/start-logged.sh, send one chat request, then read docker logs m3-vllm."
+    },
+    {
+      "id": "live-process-list-shows-engine-core",
+      "describe": "On a live one-GPU server the process list shows the API server and the engine core",
+      "run": "docker top m3-vllm | grep -cE \"VLLM::(APIServer|EngineCore)\"",
+      "assert": { "matches": "^[2-9]$" },
+      "weight": 1,
+      "needs": "live",
+      "hint": "GPU route only. Run docker top m3-vllm and read the last column. The process names start with VLLM::."
+    }
+  ]
+}

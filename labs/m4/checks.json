@@ -1,0 +1,118 @@
+{
+  "checks": [
+    {
+      "id": "prediction-written",
+      "describe": "Your prediction file exists and the blanks are filled in",
+      "run": "test -f labs/m4/out/prediction.txt && ! grep -q '__' labs/m4/out/prediction.txt && echo filled",
+      "assert": {
+        "contains": "filled"
+      },
+      "weight": 1,
+      "hint": "Open labs/m4/out/prediction.txt (Part A). Replace every __ with your guess, then save."
+    },
+    {
+      "id": "scheduler-completed",
+      "describe": "Both TODO bodies of the scheduler are replaced",
+      "run": "grep -c 'raise NotImplementedError' labs/m4/toy_scheduler.py || true",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 2,
+      "hint": "Open labs/m4/toy_scheduler.py (Part C). admit_waiting and preempt_last still hold a raise NotImplementedError line."
+    },
+    {
+      "id": "tests-pass",
+      "describe": "All module tests pass on your scheduler",
+      "run": "cd labs && uv run pytest -q m4 2>&1 | tail -1",
+      "assert": {
+        "matches": "^\\d+ passed"
+      },
+      "weight": 4,
+      "hint": "Run uv run pytest -q m4 from labs and read the first failure. m4/reference/toy_scheduler.py holds a finished version to compare with."
+    },
+    {
+      "id": "static-takes-sixteen-rounds",
+      "describe": "The fixed group takes 16 rounds for the seven requests",
+      "run": "cd labs && uv run python m4/replay.py --mode static --json | jq .rounds",
+      "assert": {
+        "matches": "^16$"
+      },
+      "weight": 2,
+      "hint": "Run uv run python m4/replay.py --mode static from labs. A fixed group of 3 holds its seats until the longest answer ends."
+    },
+    {
+      "id": "continuous-takes-ten-rounds",
+      "describe": "Continuous batching takes 10 rounds for the same requests",
+      "run": "cd labs && uv run python m4/replay.py --mode continuous --json | jq .rounds",
+      "assert": {
+        "matches": "^10$"
+      },
+      "weight": 4,
+      "hint": "Run uv run python m4/replay.py --mode continuous. If it takes more than 10 rounds, a free seat is not being filled in the same round: read admit_waiting."
+    },
+    {
+      "id": "continuous-seat-use",
+      "describe": "Seat use rises from 58% (fixed group) to 93% (continuous)",
+      "run": "cd labs && uv run python m4/replay.py --mode continuous --json | jq .seat_use",
+      "assert": {
+        "matches": "^0\\.93"
+      },
+      "weight": 2,
+      "hint": "28 tokens are made in 10 rounds of 3 seats. A different value means seats were left idle or a request was sent back."
+    },
+    {
+      "id": "small-pool-sends-two-back",
+      "describe": "With 12 KV blocks the replay sends two requests back and still finishes them all",
+      "run": "cd labs && uv run python m4/replay.py --mode continuous --kv-blocks 12 --json | jq -c '[.preemptions, ([.requests[] | select(.finish_round != null)] | length)]'",
+      "assert": {
+        "contains": "[2,7]"
+      },
+      "weight": 4,
+      "hint": "Run uv run python m4/replay.py --mode continuous --kv-blocks 12. Two requests should carry an x. If none does, read preempt_last and the loop in _schedule_running."
+    },
+    {
+      "id": "engine-publishes-the-five-numbers",
+      "describe": "The engine's metrics page has the waiting gauge, the memory gauge and the three counters",
+      "run": "curl -s http://127.0.0.1:8000/metrics | grep -cE '^vllm:(num_requests_waiting|kv_cache_usage_perc|num_preemptions|prefix_cache_queries|prefix_cache_hits)'",
+      "assert": {
+        "matches": "^5$"
+      },
+      "weight": 2,
+      "needs": "live",
+      "hint": "Start the engine in terminal 1 (./m4/start-engine.sh toy) and open http://127.0.0.1:8000/metrics. Five lines should start with one of those names."
+    },
+    {
+      "id": "preemptions-rose",
+      "describe": "The preemption total is above zero after the seven requests",
+      "run": "curl -s http://127.0.0.1:8000/metrics | grep -E '^vllm:num_preemptions' | awk '{print ($NF > 0) ? \"yes\" : \"no\"}'",
+      "assert": {
+        "contains": "yes"
+      },
+      "weight": 4,
+      "needs": "live",
+      "hint": "Run uv run python m4/send_seven.py against a freshly started engine. With 12 KV blocks the total reaches 2. If it stays 0, check the start line for 'kv blocks 12'."
+    },
+    {
+      "id": "prefix-hits-above-zero",
+      "describe": "The prefix cache has hits after the seven requests",
+      "run": "curl -s http://127.0.0.1:8000/metrics | grep -E '^vllm:prefix_cache_hits' | awk '{print ($NF > 0) ? \"yes\" : \"no\"}'",
+      "assert": {
+        "contains": "yes"
+      },
+      "weight": 3,
+      "needs": "live",
+      "hint": "All seven prompts start with the same eight words. Send them with m4/send_seven.py and read the hits counter again."
+    },
+    {
+      "id": "engine-is-idle-again",
+      "describe": "The engine ends idle: nothing running or waiting, memory released",
+      "run": "curl -s http://127.0.0.1:8000/metrics | grep -E '^vllm:(num_requests_running|num_requests_waiting|kv_cache_usage_perc)' | awk '{s += $NF} END {print s}'",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "needs": "live",
+      "hint": "A request may still be running. Wait for send_seven.py to print its table, then read the page again."
+    }
+  ]
+}

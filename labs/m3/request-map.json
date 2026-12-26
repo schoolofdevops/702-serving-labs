@@ -1,0 +1,227 @@
+{
+  "pinned_tag": "v0.35.0",
+  "entries": [
+    {
+      "id": "admission",
+      "kind": "stop",
+      "name": "1. Admission: the template, the token ids and the checks at the door",
+      "process": "API server",
+      "look": "the call that renders the template and the tokens, the queue limit that answers 503, and the line that compares the prompt length with the model's maximum",
+      "anchors": [
+        {
+          "file": "vllm/entrypoints/openai/chat_completion/serving.py",
+          "pattern": "return await self\\.online_renderer\\.render_chat\\(",
+          "before": 2,
+          "after": 0
+        },
+        {
+          "file": "vllm/v1/engine/async_llm.py",
+          "pattern": "max_num_reqs = self\\.scheduler_config\\.max_num_queued_reqs",
+          "before": 0,
+          "after": 13
+        },
+        {
+          "file": "vllm/v1/engine/input_processor.py",
+          "pattern": "if prompt_len > max_prompt_len:",
+          "before": 7,
+          "after": 2
+        }
+      ]
+    },
+    {
+      "id": "engine-core",
+      "kind": "stop",
+      "name": "2. Engine core: the hand-over and the loop",
+      "process": "API server, then engine core",
+      "look": "the call that sends the request to another process, and the four calls of one step",
+      "anchors": [
+        {
+          "file": "vllm/v1/engine/async_llm.py",
+          "pattern": "await self\\.engine_core\\.add_request_async\\(request\\)",
+          "before": 1,
+          "after": 1
+        },
+        {
+          "file": "vllm/v1/engine/core.py",
+          "pattern": "scheduler_output = self\\.scheduler\\.schedule\\(",
+          "before": 1,
+          "after": 14
+        }
+      ]
+    },
+    {
+      "id": "scheduler",
+      "kind": "stop",
+      "name": "3. Scheduler: no prefill phase, no decode phase",
+      "process": "engine core",
+      "look": "the comment that says each request only has tokens to catch up on, and the method that takes a new request",
+      "anchors": [
+        {
+          "file": "vllm/v1/core/sched/scheduler.py",
+          "pattern": "There\\'s no \"decoding phase\"",
+          "before": 0,
+          "after": 9
+        },
+        {
+          "file": "vllm/v1/core/sched/scheduler.py",
+          "pattern": "def add_request\\(self, request: Request\\)",
+          "before": 0,
+          "after": 2
+        }
+      ]
+    },
+    {
+      "id": "kv-manager",
+      "kind": "stop",
+      "name": "4. KV manager: reuse what is cached, then ask for room",
+      "process": "engine core",
+      "look": "the two questions the scheduler can put to the manager, and the one that gives or refuses room",
+      "anchors": [
+        {
+          "file": "vllm/v1/core/kv_cache_manager.py",
+          "pattern": "def get_computed_blocks",
+          "before": 0,
+          "after": 12
+        },
+        {
+          "file": "vllm/v1/core/kv_cache_manager.py",
+          "pattern": "def allocate_slots",
+          "before": 0,
+          "after": 12
+        }
+      ]
+    },
+    {
+      "id": "worker",
+      "kind": "stop",
+      "name": "5. Worker: the part that holds the model on the GPU",
+      "process": "worker role",
+      "look": "what a server with one GPU gets (where its worker lives), the method the engine core calls on the worker, and the line where the worker hands the step to the model runner",
+      "anchors": [
+        {
+          "file": "vllm/config/parallel.py",
+          "pattern": "self\\.distributed_executor_backend = \"uni\"",
+          "before": 2,
+          "after": 0
+        },
+        {
+          "file": "vllm/v1/worker/gpu_worker.py",
+          "pattern": "def execute_model\\(",
+          "before": 0,
+          "after": 2
+        },
+        {
+          "file": "vllm/v1/worker/gpu_worker.py",
+          "pattern": "output = self\\.model_runner\\.execute_model\\(",
+          "before": 1,
+          "after": 4
+        }
+      ]
+    },
+    {
+      "id": "model-runner",
+      "kind": "stop",
+      "name": "6. Model runner: one pass for every request",
+      "process": "worker role",
+      "look": "the method that runs the pass and the method that picks the next token",
+      "anchors": [
+        {
+          "file": "vllm/v1/worker/gpu/model_runner.py",
+          "pattern": "def execute_model\\(",
+          "before": 0,
+          "after": 6
+        },
+        {
+          "file": "vllm/v1/worker/gpu/model_runner.py",
+          "pattern": "def sample_tokens\\(",
+          "before": 0,
+          "after": 6
+        }
+      ]
+    },
+    {
+      "id": "output-processing",
+      "kind": "stop",
+      "name": "7. Output processing: token ids back to text pieces",
+      "process": "API server",
+      "look": "the helper that waits for engine output, and the method that turns ids into text for each request",
+      "anchors": [
+        {
+          "file": "vllm/v1/engine/async_llm.py",
+          "pattern": "async def output_handler\\(\\)",
+          "before": 0,
+          "after": 5
+        },
+        {
+          "file": "vllm/v1/engine/output_processor.py",
+          "pattern": "def process_outputs\\(",
+          "before": 0,
+          "after": 12
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "kind": "place",
+      "name": "A waiting request",
+      "process": "engine core",
+      "look": "the queue is made once, and add_request puts a new request into it and into the table of every request",
+      "anchors": [
+        {
+          "file": "vllm/v1/core/sched/scheduler.py",
+          "pattern": "self\\.waiting = create_request_queue",
+          "before": 1,
+          "after": 1
+        },
+        {
+          "file": "vllm/v1/core/sched/scheduler.py",
+          "pattern": "self\\.requests\\[request\\.request_id\\] = request",
+          "before": 3,
+          "after": 1
+        }
+      ]
+    },
+    {
+      "id": "running",
+      "kind": "place",
+      "name": "A running request",
+      "process": "engine core",
+      "look": "the list that holds requests that get a token every step, and where a request joins it",
+      "anchors": [
+        {
+          "file": "vllm/v1/core/sched/scheduler.py",
+          "pattern": "self\\.running: list\\[Request\\] = \\[\\]",
+          "before": 1,
+          "after": 1
+        },
+        {
+          "file": "vllm/v1/core/sched/scheduler.py",
+          "pattern": "self\\.running\\.append\\(request\\)",
+          "before": 3,
+          "after": 2
+        }
+      ]
+    },
+    {
+      "id": "finished",
+      "kind": "place",
+      "name": "A completed request",
+      "process": "engine core",
+      "look": "the id goes on the finished list, the blocks are freed, and the entry is deleted from the table",
+      "anchors": [
+        {
+          "file": "vllm/v1/core/sched/scheduler.py",
+          "pattern": "self\\.finished_req_ids\\.add\\(request_id\\)",
+          "before": 2,
+          "after": 1
+        },
+        {
+          "file": "vllm/v1/core/sched/scheduler.py",
+          "pattern": "del self\\.requests\\[request\\.request_id\\]",
+          "before": 3,
+          "after": 1
+        }
+      ]
+    }
+  ]
+}

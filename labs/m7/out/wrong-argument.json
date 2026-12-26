@@ -1,0 +1,31 @@
+{
+  "cases": [
+    {
+      "id": "tool-call-right-order",
+      "request": {
+        "messages": [{ "role": "user", "content": "Where is order 1042?" }],
+        "max_tokens": 200,
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_order_status",
+              "description": "Look up the status of one order.",
+              "parameters": {
+                "type": "object",
+                "required": ["order_id"],
+                "properties": { "order_id": { "type": "integer" } }
+              }
+            }
+          }
+        ]
+      },
+      "checks": [
+        { "kind": "status", "equals": 200 },
+        { "kind": "tool_args_parse" },
+        { "kind": "tool_args_schema" },
+        { "kind": "tool_arg_equals", "name": "order_id", "value": 1042 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "checks": [
+    {
+      "id": "tree-at-pinned-tag",
+      "describe": "The source tree in vllm-src is the pinned release",
+      "run": "git -C vllm-src describe --tags",
+      "assert": { "matches": "^v0\\.35\\.0$" },
+      "weight": 2,
+      "hint": "Run labs/m3/fetch-source.sh again from the labs folder. The tag it checks out comes from VLLM_VERSION in labs/pins.env."
+    },
+    {
+      "id": "map-resolves-in-the-tree",
+      "describe": "Every stop and place of the supplied request map is found in the tree",
+      "run": "uv run --project labs python labs/m3/request_map.py check",
+      "assert": { "matches": "10 of 10 entries resolve" },
+      "weight": 3,
+      "hint": "A line starting with MISSING names the entry and the pattern that was not found. Check that the tree is the pinned tag (git -C vllm-src describe --tags)."
+    },
+    {
+      "id": "all-ten-entries-noted",
+      "describe": "You wrote a note for each of the seven stops and the three places",
+      "run": "uv run --project labs python labs/m3/request_map.py notes",
+      "assert": { "contains": "10 of 10 noted" },
+      "weight": 3,
+      "hint": "Run request_map.py notes from the labs folder and look for a line ending in a dash. Add that note with: uv run python m3/request_map.py note <id> \"<text>\"."
+    },
+    {
+      "id": "old-model-runner-name-absent",
+      "describe": "The older model runner file name is not in the pinned tree",
+      "run": "test -e vllm-src/vllm/v1/worker/gpu_model_runner.py && echo present || echo absent",
+      "assert": { "contains": "absent" },
+      "weight": 1,
+      "hint": "At the pinned tag the model runner is vllm/v1/worker/gpu/model_runner.py. If the old name exists, the tree is not the pinned tag."
+    },
+    {
+      "id": "current-model-runner-present",
+      "describe": "The model runner file named by the request map exists",
+      "run": "test -f vllm-src/vllm/v1/worker/gpu/model_runner.py && echo present || echo absent",
+      "assert": { "contains": "present" },
+      "weight": 1,
+      "hint": "Check that the sparse checkout holds vllm/v1 (cat labs/m3/fetch-source.sh)."
+    }
+  ]
+}

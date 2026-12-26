@@ -1,0 +1,55 @@
+{
+  "checks": [
+    {
+      "id": "wrong-adapter-name-is-not-found",
+      "describe": "The sglang side does not find vllm's adapter name",
+      "run": "curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' http://127.0.0.1:8000/sglang/v1/chat/completions -d '{\"model\":\"ticket-adapter\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}'",
+      "assert": {
+        "contains": "404"
+      },
+      "weight": 2,
+      "needs": "stand-in route",
+      "hint": "Send the request with model ticket-adapter to the sglang path. The server should answer 404 with an error body."
+    },
+    {
+      "id": "adapter-case-uses-a-placeholder",
+      "describe": "The adapter case takes the model name from a placeholder, so one file serves both engines",
+      "run": "jq -r '.cases[0].request.model' labs/m7/out/adapter.json",
+      "assert": {
+        "contains": "{adapter_model}"
+      },
+      "weight": 2,
+      "hint": "Open labs/m7/out/adapter.json. The request model should be the text {adapter_model}, filled by --set at run time."
+    },
+    {
+      "id": "adapter-case-passes-with-each-engines-own-name",
+      "describe": "The adapter case passes on both sides when each is given its own adapter name",
+      "run": "jq -s 'map(.cases[0].passed) | all' labs/m7/out/vllm-adapter.json labs/m7/out/sglang-adapter.json",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "Run the adapter case on the vllm side with --set adapter_model=ticket-adapter and on the sglang side with --set adapter_model=small:ticket-adapter."
+    },
+    {
+      "id": "schema-case-checks-parse-and-fit",
+      "describe": "The schema case checks that the answer parses and fits",
+      "run": "jq -c '[.cases[0].checks[].kind] | (index(\"answer_parses\") != null) and (index(\"answer_fits\") != null)' labs/m7/out/schema.json",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 2,
+      "hint": "Open labs/m7/out/schema.json. The case needs answer_parses and answer_fits checks."
+    },
+    {
+      "id": "schema-case-passes-on-both-sides",
+      "describe": "The schema case passes on both sides",
+      "run": "jq -s 'map(.cases[0].passed) | all' labs/m7/out/vllm-schema.json labs/m7/out/sglang-schema.json",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "Run the schema case on each side (labels vllm-schema and sglang-schema) and read the last line of each."
+    }
+  ]
+}

@@ -9,5 +9,5 @@ dependencies = []
 dev = ["pytest"]
 
 [tool.pytest.ini_options]
-pythonpath = ["tools/mock_server", "m1", "m2"]
-testpaths = ["tools/mock_server", "m1", "m2"]
+pythonpath = ["tools/mock_server", "m1", "m2", "m3", "m4", "m6", "m8"]
+testpaths = ["tools/mock_server", "m1", "m2", "m3", "m6", "m8", "m7"]

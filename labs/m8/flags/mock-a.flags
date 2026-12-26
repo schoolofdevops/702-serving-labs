@@ -1,0 +1,2 @@
+# A stand-in for the first engine: it clears its cache with /reset_prefix_cache (dev mode only).
+--slots 8

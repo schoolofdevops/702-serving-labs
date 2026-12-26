@@ -1,0 +1,97 @@
+{
+  "checks": [
+    {
+      "id": "endpoint-answers",
+      "describe": "The endpoint answers its health path on loopback",
+      "run": "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:${M6_PORT:-8000}/health",
+      "assert": {
+        "contains": "200"
+      },
+      "weight": 1,
+      "needs": "live",
+      "hint": "The endpoint terminal (m6/start-endpoint.sh) is not running or has not finished loading. Read its last lines."
+    },
+    {
+      "id": "m2-client-unchanged",
+      "describe": "The module 2 client got an ok answer from this endpoint",
+      "run": "jq -s 'map(select(.status == \"ok\")) | length' labs/m6/out/m2-records.jsonl",
+      "assert": {
+        "matches": "^[1-9]"
+      },
+      "weight": 2,
+      "hint": "Open labs/m6/out/m2-records.jsonl. A record with status ok means the client from module 2 worked here without a change. If the file is missing, the Part B client command did not run."
+    },
+    {
+      "id": "reused-tokens-reported",
+      "describe": "A repeated request reports reused tokens in usage.prompt_tokens_details",
+      "run": "curl -s http://127.0.0.1:${M6_PORT:-8000}/flush_cache > /dev/null; B='{\"model\":\"small\",\"messages\":[{\"role\":\"system\",\"content\":\"Answer in one line.\"},{\"role\":\"user\",\"content\":\"Say hello.\"}],\"max_tokens\":4,\"stream\":true,\"stream_options\":{\"include_usage\":true}}'; curl -N -s http://127.0.0.1:${M6_PORT:-8000}/v1/chat/completions -H 'Content-Type: application/json' -d \"$B\" > /dev/null; curl -N -s http://127.0.0.1:${M6_PORT:-8000}/v1/chat/completions -H 'Content-Type: application/json' -d \"$B\" | grep -o '\"cached_tokens\": *[0-9]*'",
+      "assert": {
+        "matches": "cached_tokens\": *[1-9]"
+      },
+      "weight": 3,
+      "needs": "live",
+      "hint": "Send the same request twice and read the usage chunk. If prompt_tokens_details is missing, the server was started without --enable-cache-report (m6/start-endpoint.sh sets it). If cached_tokens stays 0 on the second request, the radix cache is off or the cache was flushed in between."
+    },
+    {
+      "id": "kinds-have-three-repetitions",
+      "describe": "The harness ran each kind at least three times",
+      "run": "jq -s '[.[] | select(.kind == \"identical\")] | length' labs/m6/out/kinds.jsonl",
+      "assert": {
+        "matches": "^([3-9]|[1-9][0-9])$"
+      },
+      "weight": 1,
+      "hint": "Run the kinds command from the lab again without --reps. The default is three repetitions."
+    },
+    {
+      "id": "identical-reuses-nearly-everything",
+      "describe": "An identical prompt reuses at least 90 percent of its tokens",
+      "run": "jq -s '[.[] | select(.kind == \"identical\") | .cached_tokens / .prompt_tokens] | min >= 0.9' labs/m6/out/kinds.jsonl",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "Open labs/m6/out/kinds.jsonl and compare cached_tokens with prompt_tokens on the identical rows. Low reuse means the cache was flushed between the primer and the probe, or the radix cache is disabled (--disable-radix-cache)."
+    },
+    {
+      "id": "unrelated-reuses-almost-nothing",
+      "describe": "An unrelated prompt reuses under 10 percent of its tokens",
+      "run": "jq -s '[.[] | select(.kind == \"unrelated\") | .cached_tokens / .prompt_tokens] | max < 0.1' labs/m6/out/kinds.jsonl",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 2,
+      "hint": "The unrelated rows in labs/m6/out/kinds.jsonl should show cached_tokens close to 0. A high value means the two texts start with the same words or a server-wide system prompt is added to both."
+    },
+    {
+      "id": "reuse-order-identical-partly-unrelated",
+      "describe": "Median reused tokens fall in the order identical, partly shared, unrelated",
+      "run": "jq -s '(([.[]|select(.kind==\"identical\")|.cached_tokens]|sort|.[length/2|floor])) > (([.[]|select(.kind==\"partly\")|.cached_tokens]|sort|.[length/2|floor])) and (([.[]|select(.kind==\"partly\")|.cached_tokens]|sort|.[length/2|floor])) > (([.[]|select(.kind==\"unrelated\")|.cached_tokens]|sort|.[length/2|floor]))' labs/m6/out/kinds.jsonl",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "Compare the reused_tokens column of the table with your prediction. If partly shared is not between the other two, check that the primer and the probe have the same first rules."
+    },
+    {
+      "id": "time-to-first-token-order",
+      "describe": "Median time to first token rises in the order identical, partly shared, unrelated",
+      "run": "jq -s '(([.[]|select(.kind==\"identical\")|.ttft_ms]|sort|.[length/2|floor])) < (([.[]|select(.kind==\"partly\")|.ttft_ms]|sort|.[length/2|floor])) and (([.[]|select(.kind==\"partly\")|.ttft_ms]|sort|.[length/2|floor])) < (([.[]|select(.kind==\"unrelated\")|.ttft_ms]|sort|.[length/2|floor]))' labs/m6/out/kinds.jsonl",
+      "assert": {
+        "contains": "true"
+      },
+      "weight": 3,
+      "hint": "Read the ttft_ms column. On a real GPU the gap between partly shared and unrelated can be small for a short prompt; a longer shared start makes it visible. Compare with the reused_tokens column first."
+    },
+    {
+      "id": "hit-rate-metric-readable",
+      "describe": "The cache hit rate gauge is readable on the endpoint",
+      "run": "curl -s http://127.0.0.1:${M6_PORT:-8000}/metrics | grep -c 'sglang:cache_hit_rate'",
+      "assert": {
+        "matches": "^[1-9]"
+      },
+      "weight": 2,
+      "needs": "live",
+      "hint": "curl the /metrics path and look for sglang:cache_hit_rate. If the page is empty, the server was started without --enable-metrics."
+    }
+  ]
+}

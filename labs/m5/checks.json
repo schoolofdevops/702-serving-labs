@@ -1,0 +1,127 @@
+{
+  "checks": [
+    {
+      "id": "allocator-tests-pass",
+      "describe": "Every test of the block allocator passes",
+      "run": "cd labs && uv run pytest -q m5/test_block_allocator.py 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^\\d+ passed"
+      },
+      "weight": 4,
+      "hint": "Run uv run pytest -q m5/test_block_allocator.py -x --tb=short from the labs folder. The first failure names the TODO it belongs to (take, allocate, free, prefix, cow, evict) in m5/block_allocator.py."
+    },
+    {
+      "id": "pool-runs-out-and-a-request-waits",
+      "describe": "The third request waits when the pool has too few free blocks",
+      "run": "cd labs && uv run python m5/toy.py exhaust",
+      "assert": {
+        "contains": "C must wait"
+      },
+      "weight": 2,
+      "hint": "Run uv run python m5/toy.py exhaust. If it stops with NotImplementedError, the TODO named in the message is not written yet (take_block, allocate, free). allocate must raise OutOfBlocks when the pool is short."
+    },
+    {
+      "id": "freed-blocks-are-reused-scattered",
+      "describe": "After A finishes, C takes its freed blocks wherever they sit",
+      "run": "cd labs && uv run python m5/toy.py exhaust",
+      "assert": {
+        "contains": "C -> 7 2 1"
+      },
+      "weight": 2,
+      "hint": "free must put the blocks back last block first (so the queue reads 7 2 1 0), and take_block must take from the front of the queue."
+    },
+    {
+      "id": "waste-is-in-the-last-block",
+      "describe": "B holds 16 places for 13 tokens: three empty places, all in its last block",
+      "run": "cd labs && uv run python m5/toy.py exhaust",
+      "assert": {
+        "contains": "B: 4 blocks, 16 places held, 13 used, 3 empty"
+      },
+      "weight": 1,
+      "hint": "Read the last lines of the exhaust scenario. A request of 13 tokens in blocks of 4 holds 4 blocks."
+    },
+    {
+      "id": "prefix-two-blocks-reused",
+      "describe": "A prompt that begins like a finished one finds two cached blocks (8 tokens)",
+      "run": "cd labs && uv run python m5/toy.py reuse",
+      "assert": {
+        "contains": "B: 14 prompt tokens, 8 found cached"
+      },
+      "weight": 3,
+      "hint": "find_longest_match must walk the block names from the start, passing the previous name as the parent, and stop at the first name that is not in self.cached."
+    },
+    {
+      "id": "full-match-is-capped-one-token-short",
+      "describe": "A prompt that fully matches still finds only one of its two blocks",
+      "run": "cd labs && uv run python m5/toy.py reuse",
+      "assert": {
+        "contains": "C: 8 prompt tokens, 4 found cached"
+      },
+      "weight": 3,
+      "hint": "The loop in find_longest_match must look at no more than (len(tokens) - 1) // block_size blocks, because the last prompt token is always read again."
+    },
+    {
+      "id": "shared-block-is-copied-before-the-write",
+      "describe": "A got its own copy of the shared block and B kept the original",
+      "run": "cd labs && uv run python m5/toy.py cow",
+      "assert": {
+        "contains": "A -> 0 2   B -> 0 1"
+      },
+      "weight": 3,
+      "hint": "copy_before_write must take a new block when ref_cnt is above 1, copy the tokens, lower the old block's ref_cnt and point the request's table at the copy."
+    },
+    {
+      "id": "oldest-cached-block-is-evicted-first",
+      "describe": "The block used longest ago loses its name when a new request needs room",
+      "run": "cd labs && uv run python m5/toy.py evict",
+      "assert": {
+        "contains": "evicted: block 2 lost its name"
+      },
+      "weight": 3,
+      "hint": "take_block must remove a cached block's name from self.cached and set block.name to None before it hands the block out (TODO 6)."
+    },
+    {
+      "id": "shared-start-survives-eviction",
+      "describe": "After the eviction the first two blocks of the old request still match",
+      "run": "cd labs && uv run python m5/toy.py evict",
+      "assert": {
+        "contains": "A2: 13 prompt tokens, 8 found cached"
+      },
+      "weight": 2,
+      "hint": "free must put a request's blocks back last block first, so the last block is evicted before the shared start."
+    },
+    {
+      "id": "endpoint-answers",
+      "describe": "The endpoint answers its health path on loopback",
+      "run": "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/health",
+      "assert": {
+        "contains": "200"
+      },
+      "weight": 1,
+      "hint": "The endpoint terminal (m5/start-endpoint.sh toy or vllm) is not running or has not finished loading. Read its last lines.",
+      "needs": "live"
+    },
+    {
+      "id": "metrics-carry-the-three-numbers",
+      "describe": "The metrics page has KV cache usage and the prefix cache counters",
+      "run": "curl -s http://127.0.0.1:8000/metrics",
+      "assert": {
+        "matches": "vllm:kv_cache_usage_perc[^\\n]*\\n(.|\\n)*vllm:prefix_cache_queries[a-z_]*\\{"
+      },
+      "weight": 2,
+      "hint": "Run curl -s localhost:8000/metrics and look for lines that start with vllm:kv_cache_usage_perc and vllm:prefix_cache_queries. On a real engine the counter names may end in _total.",
+      "needs": "live"
+    },
+    {
+      "id": "repeated-prompt-raised-the-hits",
+      "describe": "The prefix cache hits counter is above zero after the repeated request",
+      "run": "curl -s http://127.0.0.1:8000/metrics | grep '^vllm:prefix_cache_hits'",
+      "assert": {
+        "matches": "prefix_cache_hits[a-z_]*\\{[^}]*\\} [1-9]"
+      },
+      "weight": 3,
+      "hint": "Send the same question twice with m5/send.py, then read the hits line again. The first request cannot hit; the second one should.",
+      "needs": "live"
+    }
+  ]
+}
