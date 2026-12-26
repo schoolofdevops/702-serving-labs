@@ -4,4 +4,5 @@ Lab materials for **LLM Inference Engineering with vLLM and SGLang** (School of 
 
 - **Course site:** https://schoolofdevops.github.io/702-serving-site/
 - Clone this repo, then follow the setup pages on the site. Every lab command
-  assumes your current directory is the root of this repo.
+  runs from the `labs` folder of your clone: `cd labs` first, and stay there.
+  The scripts and paths on the lab pages are relative to that folder.
