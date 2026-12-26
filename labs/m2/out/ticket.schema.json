@@ -1,9 +1,0 @@
-{
-  "type": "object",
-  "required": ["category", "urgent"],
-  "additionalProperties": false,
-  "properties": {
-    "category": { "type": "string", "enum": ["delivery", "billing", "other"] },
-    "urgent": { "type": "boolean" }
-  }
-}
