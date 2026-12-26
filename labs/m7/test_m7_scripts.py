@@ -4,6 +4,7 @@ import subprocess
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+PORT = os.environ.get("M7_TEST_PORT", "8017")      # the port the start-script test listens on
 
 
 def run(script, *args, **env):
@@ -46,11 +47,13 @@ def test_start_stand_in_serves_both_prefixes_on_the_chosen_port():
     proc = subprocess.Popen(["bash", str(HERE / "start-stand-in.sh")], stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE, text=True,
                             env={"HOME": os.environ.get("HOME", ""), "PATH": os.environ["PATH"],
-                                 "LANG": "C.UTF-8", "PORT": "8017"})
+                                 "LANG": "C.UTF-8", "PORT": PORT})
     try:
         first = proc.stdout.readline()
-        assert "http://127.0.0.1:8017/vllm" in first and "scripted" in first
-        with urllib.request.urlopen("http://127.0.0.1:8017/sglang/v1/models", timeout=5) as r:
+        second = proc.stdout.readline()          # the start text is two short lines, so it fits a split terminal
+        assert f"http://127.0.0.1:{PORT}/vllm" in first and "/sglang" in first
+        assert "scripted" in second and "planted fault" in second
+        with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/sglang/v1/models", timeout=5) as r:
             assert "small" in [m["id"] for m in json.loads(r.read())["data"]]
     finally:
         proc.terminate()

@@ -234,8 +234,8 @@ def main():
         ap.error("refusing to bind to a non-loopback address")
     s = StandIn(a.host, a.port, planted_fault=not a.no_planted_fault)
     fault = "off" if a.no_planted_fault else "on: the sglang side sends one wrong tool argument"
-    print(f"stand-in on http://{a.host}:{s.port}/vllm and /sglang (scripted replies, not real engines; planted fault {fault})",
-          flush=True)
+    print(f"stand-in on http://{a.host}:{s.port}/vllm and /sglang", flush=True)
+    print(f"scripted replies, not real engines; planted fault {fault}", flush=True)
     try:
         s.serve_forever()
     except KeyboardInterrupt:
