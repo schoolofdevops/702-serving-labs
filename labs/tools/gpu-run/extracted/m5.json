@@ -1,0 +1,357 @@
+{
+ "blocks": {
+  "1.1": {
+   "id": "1.1",
+   "line": 64,
+   "optional": false,
+   "step": "Run the tests against the skeleton",
+   "cmd": "uv run pytest -q -x m5/test_block_allocator.py --tb=short"
+  },
+  "2.1": {
+   "id": "2.1",
+   "line": 126,
+   "optional": false,
+   "step": "Hand out blocks, use up the pool and free a request",
+   "cmd": "uv run pytest -q m5/test_block_allocator.py -k \"pool or table\""
+  },
+  "2.2": {
+   "id": "2.2",
+   "line": 154,
+   "optional": false,
+   "step": "Hand out blocks, use up the pool and free a request",
+   "cmd": "uv run pytest -q m5/test_block_allocator.py -k free"
+  },
+  "2.3": {
+   "id": "2.3",
+   "line": 169,
+   "optional": false,
+   "step": "Hand out blocks, use up the pool and free a request",
+   "cmd": "uv run python m5/toy.py exhaust"
+  },
+  "3.1": {
+   "id": "3.1",
+   "line": 255,
+   "optional": false,
+   "step": "Reuse a repeated prefix",
+   "cmd": "uv run pytest -q m5/test_block_allocator.py -k prefix"
+  },
+  "3.2": {
+   "id": "3.2",
+   "line": 270,
+   "optional": false,
+   "step": "Reuse a repeated prefix",
+   "cmd": "uv run python m5/toy.py reuse"
+  },
+  "4.1": {
+   "id": "4.1",
+   "line": 352,
+   "optional": false,
+   "step": "Copy a shared block before a write",
+   "cmd": "uv run pytest -q m5/test_block_allocator.py -k cow"
+  },
+  "4.2": {
+   "id": "4.2",
+   "line": 365,
+   "optional": false,
+   "step": "Copy a shared block before a write",
+   "cmd": "uv run python m5/toy.py cow"
+  },
+  "5.1": {
+   "id": "5.1",
+   "line": 434,
+   "optional": false,
+   "step": "Evict the oldest cached block",
+   "cmd": "uv run pytest -q m5/test_block_allocator.py -k evict"
+  },
+  "5.2": {
+   "id": "5.2",
+   "line": 447,
+   "optional": false,
+   "step": "Evict the oldest cached block",
+   "cmd": "uv run python m5/toy.py evict"
+  },
+  "5.3": {
+   "id": "5.3",
+   "line": 503,
+   "optional": false,
+   "step": "Evict the oldest cached block",
+   "cmd": "uv run pytest -q m5/test_block_allocator.py"
+  },
+  "6.1": {
+   "id": "6.1",
+   "line": 520,
+   "optional": false,
+   "step": "Read KV cache usage and prefix hits on a live endpoint",
+   "cmd": "./m5/start-endpoint.sh toy"
+  },
+  "6.2": {
+   "id": "6.2",
+   "line": 532,
+   "optional": false,
+   "step": "Read KV cache usage and prefix hits on a live endpoint",
+   "cmd": "./m5/start-endpoint.sh vllm"
+  },
+  "6.3": {
+   "id": "6.3",
+   "line": 554,
+   "optional": false,
+   "step": "Read KV cache usage and prefix hits on a live endpoint",
+   "cmd": "curl -s localhost:8000/metrics | grep '^vllm:cache_config_info'"
+  },
+  "6.4": {
+   "id": "6.4",
+   "line": 574,
+   "optional": false,
+   "step": "Read KV cache usage and prefix hits on a live endpoint",
+   "cmd": "curl -s localhost:8000/metrics | grep -E '^vllm:(kv_cache_usage|prefix_cache)'"
+  },
+  "6.5": {
+   "id": "6.5",
+   "line": 600,
+   "optional": false,
+   "step": "Read KV cache usage and prefix hits on a live endpoint",
+   "cmd": "uv run python m5/send.py --question \"Where is my refund?\" --max-tokens 4"
+  },
+  "6.6": {
+   "id": "6.6",
+   "line": 620,
+   "optional": false,
+   "step": "Read KV cache usage and prefix hits on a live endpoint",
+   "cmd": "curl -s localhost:8000/metrics | grep -E '^vllm:(kv_cache_usage|prefix_cache)'"
+  },
+  "6.7": {
+   "id": "6.7",
+   "line": 646,
+   "optional": false,
+   "step": "Read KV cache usage and prefix hits on a live endpoint",
+   "cmd": "uv run python m5/send.py --question \"Where is my refund?\" --max-tokens 4"
+  },
+  "6.8": {
+   "id": "6.8",
+   "line": 664,
+   "optional": false,
+   "step": "Read KV cache usage and prefix hits on a live endpoint",
+   "cmd": "curl -s localhost:8000/metrics | grep -E '^vllm:(kv_cache_usage|prefix_cache)'"
+  },
+  "6.9": {
+   "id": "6.9",
+   "line": 690,
+   "optional": false,
+   "step": "Read KV cache usage and prefix hits on a live endpoint",
+   "cmd": "uv run python m5/send.py --question \"Can I cancel my plan?\" --max-tokens 4"
+  },
+  "6.10": {
+   "id": "6.10",
+   "line": 708,
+   "optional": false,
+   "step": "Read KV cache usage and prefix hits on a live endpoint",
+   "cmd": "curl -s localhost:8000/metrics | grep -E '^vllm:(kv_cache_usage|prefix_cache)'"
+  },
+  "6.11": {
+   "id": "6.11",
+   "line": 734,
+   "optional": false,
+   "step": "Read KV cache usage and prefix hits on a live endpoint",
+   "cmd": "uv run python m5/send.py --question \"Where is my refund?\" --max-tokens 200"
+  },
+  "6.12": {
+   "id": "6.12",
+   "line": 756,
+   "optional": false,
+   "step": "Read KV cache usage and prefix hits on a live endpoint",
+   "cmd": "curl -s localhost:8000/metrics | grep -E '^vllm:(kv_cache_usage|prefix_cache)'"
+  },
+  "6.13": {
+   "id": "6.13",
+   "line": 770,
+   "optional": false,
+   "step": "Read KV cache usage and prefix hits on a live endpoint",
+   "cmd": "curl -s localhost:8000/metrics | grep -E '^vllm:(kv_cache_usage|prefix_cache)'"
+  },
+  "optional-work-out-the-kv-memory-budget-and-compare-it-with-the-server.1": {
+   "id": "optional-work-out-the-kv-memory-budget-and-compare-it-with-the-server.1",
+   "line": 804,
+   "optional": true,
+   "step": "Optional: Work out the KV memory budget and compare it with the server",
+   "cmd": "uv run python m5/kv_budget.py per-token --layers 24 --kv-heads 2 --head-dim 64 --bytes-per-number 2"
+  },
+  "optional-work-out-the-kv-memory-budget-and-compare-it-with-the-server.2": {
+   "id": "optional-work-out-the-kv-memory-budget-and-compare-it-with-the-server.2",
+   "line": 818,
+   "optional": true,
+   "step": "Optional: Work out the KV memory budget and compare it with the server",
+   "cmd": "uv run python m5/kv_budget.py budget --layers 24 --kv-heads 2 --head-dim 64 --bytes-per-number 2 --context 4096 --concurrency 8 --block-size 4 --out m5/out/kv-budget.json"
+  },
+  "optional-work-out-the-kv-memory-budget-and-compare-it-with-the-server.3": {
+   "id": "optional-work-out-the-kv-memory-budget-and-compare-it-with-the-server.3",
+   "line": 833,
+   "optional": true,
+   "step": "Optional: Work out the KV memory budget and compare it with the server",
+   "cmd": "uv run python m5/kv_budget.py pool --blocks 256 --block-size 4 --context 512"
+  },
+  "optional-work-out-the-kv-memory-budget-and-compare-it-with-the-server.4": {
+   "id": "optional-work-out-the-kv-memory-budget-and-compare-it-with-the-server.4",
+   "line": 844,
+   "optional": true,
+   "step": "Optional: Work out the KV memory budget and compare it with the server",
+   "cmd": "uv run python m5/kv_budget.py pool --blocks 256 --block-size 4 --context 4096"
+  },
+  "optional-change-the-memory-fraction-and-the-maximum-length-and-predict-the-block-count.1": {
+   "id": "optional-change-the-memory-fraction-and-the-maximum-length-and-predict-the-block-count.1",
+   "line": 867,
+   "optional": true,
+   "step": "Optional: Change the memory fraction and the maximum length, and predict the block count",
+   "cmd": "uv run python m5/kv_budget.py pool --gpu-gib 24 --fraction 0.80 --weights-gib 1 --overhead-gib 3 --bytes-per-token 12288 --block-size 4 --context 4096"
+  },
+  "optional-change-the-memory-fraction-and-the-maximum-length-and-predict-the-block-count.2": {
+   "id": "optional-change-the-memory-fraction-and-the-maximum-length-and-predict-the-block-count.2",
+   "line": 878,
+   "optional": true,
+   "step": "Optional: Change the memory fraction and the maximum length, and predict the block count",
+   "cmd": "uv run python m5/kv_budget.py pool --gpu-gib 24 --fraction 0.90 --weights-gib 1 --overhead-gib 3 --bytes-per-token 12288 --block-size 4 --context 4096"
+  },
+  "optional-change-the-memory-fraction-and-the-maximum-length-and-predict-the-block-count.3": {
+   "id": "optional-change-the-memory-fraction-and-the-maximum-length-and-predict-the-block-count.3",
+   "line": 891,
+   "optional": true,
+   "step": "Optional: Change the memory fraction and the maximum length, and predict the block count",
+   "cmd": "uv run python m5/kv_budget.py pool --gpu-gib 24 --fraction 0.90 --weights-gib 1 --overhead-gib 3 --bytes-per-token 12288 --block-size 4 --context 2048"
+  },
+  "optional-change-the-memory-fraction-and-the-maximum-length-and-predict-the-block-count.4": {
+   "id": "optional-change-the-memory-fraction-and-the-maximum-length-and-predict-the-block-count.4",
+   "line": 906,
+   "optional": true,
+   "step": "Optional: Change the memory fraction and the maximum length, and predict the block count",
+   "cmd": "GPU_MEM_FRACTION=0.80 ./m5/start-endpoint.sh vllm"
+  },
+  "optional-change-the-memory-fraction-and-the-maximum-length-and-predict-the-block-count.5": {
+   "id": "optional-change-the-memory-fraction-and-the-maximum-length-and-predict-the-block-count.5",
+   "line": 926,
+   "optional": true,
+   "step": "Optional: Change the memory fraction and the maximum length, and predict the block count",
+   "cmd": "GPU_MEM_FRACTION=0.90 MAX_MODEL_LEN=2048 ./m5/start-endpoint.sh vllm"
+  }
+ },
+ "order": [
+  "1.1",
+  "2.1",
+  "2.2",
+  "2.3",
+  "3.1",
+  "3.2",
+  "4.1",
+  "4.2",
+  "5.1",
+  "5.2",
+  "5.3",
+  "6.1",
+  "6.2",
+  "6.3",
+  "6.4",
+  "6.5",
+  "6.6",
+  "6.7",
+  "6.8",
+  "6.9",
+  "6.10",
+  "6.11",
+  "6.12",
+  "6.13",
+  "optional-work-out-the-kv-memory-budget-and-compare-it-with-the-server.1",
+  "optional-work-out-the-kv-memory-budget-and-compare-it-with-the-server.2",
+  "optional-work-out-the-kv-memory-budget-and-compare-it-with-the-server.3",
+  "optional-work-out-the-kv-memory-budget-and-compare-it-with-the-server.4",
+  "optional-change-the-memory-fraction-and-the-maximum-length-and-predict-the-block-count.1",
+  "optional-change-the-memory-fraction-and-the-maximum-length-and-predict-the-block-count.2",
+  "optional-change-the-memory-fraction-and-the-maximum-length-and-predict-the-block-count.3",
+  "optional-change-the-memory-fraction-and-the-maximum-length-and-predict-the-block-count.4",
+  "optional-change-the-memory-fraction-and-the-maximum-length-and-predict-the-block-count.5"
+ ],
+ "markers": [],
+ "files": {
+  "1.f1": {
+   "path": "m5/block_allocator.py",
+   "lines": [
+    "class BlockAllocator:",
+    "    def __init__(self, num_blocks: int, block_size: int = 4):",
+    "        self.block_size = block_size",
+    "        self.blocks = [Block(i) for i in range(num_blocks)]",
+    "        self.free_queue = deque(self.blocks)      # front = the block used longest ago",
+    "        self.cached = {}                          # name -> block, for blocks that hold a full, named start",
+    "        self.tables = {}                          # request id -> its blocks, in order (the block table)",
+    "        self.queries = 0                          # prompt tokens looked up in the cache",
+    "        self.hits = 0                             # of those, the tokens that were already cached"
+   ]
+  },
+  "2.f1": {
+   "path": "m5/block_allocator.py",
+   "lines": [
+    "        if not self.free_queue:",
+    "            raise OutOfBlocks(\"the pool has no free block\")",
+    "        block = self.free_queue.popleft()",
+    "        block.tokens = []",
+    "        block.ref_cnt = 1",
+    "        return block"
+   ]
+  },
+  "2.f2": {
+   "path": "m5/block_allocator.py",
+   "lines": [
+    "        needed = self.blocks_needed(len(tokens)) - len(matched)",
+    "        if needed > self.num_free() - revived:",
+    "            raise OutOfBlocks(f\"{req_id} needs {needed} new blocks, the pool has {self.num_free() - revived} free\")"
+   ]
+  },
+  "2.f3": {
+   "path": "m5/block_allocator.py",
+   "lines": [
+    "        table = self.tables.pop(req_id)",
+    "        for block in reversed(table):",
+    "            block.ref_cnt -= 1",
+    "            if block.ref_cnt == 0:",
+    "                self.free_queue.append(block)"
+   ]
+  },
+  "3.f1": {
+   "path": "m5/block_allocator.py",
+   "lines": [
+    "        matched = []",
+    "        parent = None",
+    "        limit = (len(tokens) - 1) // self.block_size",
+    "        for i in range(limit):",
+    "            chunk = tokens[i * self.block_size:(i + 1) * self.block_size]",
+    "            name = self.block_name(parent, chunk)",
+    "            block = self.cached.get(name)",
+    "            if block is None:",
+    "                break",
+    "            matched.append(block)",
+    "            parent = name",
+    "        return matched"
+   ]
+  },
+  "4.f1": {
+   "path": "m5/block_allocator.py",
+   "lines": [
+    "        table = self.tables[req_id]",
+    "        block = table[index]",
+    "        if block.ref_cnt == 1:",
+    "            return block",
+    "        copy = self.take_block()",
+    "        copy.tokens = list(block.tokens)",
+    "        block.ref_cnt -= 1",
+    "        table[index] = copy",
+    "        return copy"
+   ]
+  },
+  "5.f1": {
+   "path": "m5/block_allocator.py",
+   "lines": [
+    "        if block.name is not None:",
+    "            del self.cached[block.name]",
+    "            block.name = None"
+   ]
+  }
+ },
+ "inline": {},
+ "prose": {}
+}

@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""A stand-in for the docker CLI, for testing run.py's start/stop logic without a GPU or a docker daemon.
+`docker run ... IMAGE args` runs the supplied mock server in the foreground and registers a fake container id;
+`docker ps -q`, `docker rm -f`, `docker top`, `docker logs` act on that registry (FAKE_DOCKER_STATE)."""
+import hashlib, os, signal, subprocess, sys, time
+from pathlib import Path
+
+state = Path(os.environ["FAKE_DOCKER_STATE"])
+state.mkdir(parents=True, exist_ok=True)
+a = sys.argv[1:]
+
+
+def ids():
+    return sorted(p.stem for p in state.glob("*.pid"))
+
+
+def resolve(x):
+    for p in state.glob("*.name"):
+        if p.read_text().strip() == x:
+            return p.stem
+    return x
+
+
+if a[:1] == ["info"]:
+    print('{"runc":{},"nvidia":{}}' if "Runtimes" in " ".join(a) else "27.0.0")
+elif a[:2] == ["ps", "-q"]:
+    print("\n".join(ids()))
+elif a[:1] == ["rm"]:
+    for x in [x for x in a[1:] if not x.startswith("-")]:
+        cid = resolve(x)
+        pf = state / f"{cid}.pid"
+        if pf.exists():
+            try:
+                os.kill(int(pf.read_text()), signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            for ext in ("pid", "name"):
+                (state / f"{cid}.{ext}").unlink(missing_ok=True)
+            print(x)
+elif a[:1] == ["top"]:
+    print("UID PID PPID C STIME TTY TIME CMD\nroot 1 0 0 00:00 ? 00:00:01 python3 -m vllm.entrypoints.openai.api_server\nroot 2 1 0 00:00 ? 00:00:01 VLLM::EngineCore")
+elif a[:1] == ["logs"]:
+    cid = resolve(a[-1])
+    print((state / f"{cid}.log").read_text() if (state / f"{cid}.log").exists() else "")
+elif a[:1] == ["run"]:
+    name = a[a.index("--name") + 1] if "--name" in a else ""
+    cid = hashlib.sha1(f"{time.time()}".encode()).hexdigest()[:12]
+    (state / f"{cid}.pid").write_text(str(os.getpid()))
+    if name:
+        (state / f"{cid}.name").write_text(name)
+    labs = Path(os.environ["FAKE_DOCKER_LABS"])
+    logf = state / f"{cid}.log"
+    logf.write_text("INFO fake engine starting\nINFO Received request cmpl-1\nINFO Added request cmpl-1\nINFO Request cmpl-2 aborted.\nINFO Running: 1 reqs, Waiting: 0 reqs\n")
+    print(f"fake docker run, image args: {' '.join(a[-6:])}", flush=True)
+    p = subprocess.Popen(["uv", "run", "--project", str(labs), "python", str(labs / "tools/mock_server/mock_server.py"),
+                          "--host", "127.0.0.1", "--port", "8000", "--served-model-name", "small"])
+    signal.signal(signal.SIGTERM, lambda *_: (p.terminate(), sys.exit(0)))
+    sys.exit(p.wait())
+else:
+    print("fake docker: unsupported", a, file=sys.stderr)
+    sys.exit(1)

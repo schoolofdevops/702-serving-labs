@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+echo "GPU 0: Fake L4 (UUID: GPU-0000)"

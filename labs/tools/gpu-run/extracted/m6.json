@@ -1,0 +1,218 @@
+{
+ "blocks": {
+  "1.1": {
+   "id": "1.1",
+   "line": 49,
+   "optional": false,
+   "step": "Start the endpoint and make sure it answers",
+   "cmd": "mkdir -p m6/out"
+  },
+  "1.2": {
+   "id": "1.2",
+   "line": 55,
+   "optional": false,
+   "step": "Start the endpoint and make sure it answers",
+   "cmd": "./m6/start-endpoint.sh toy"
+  },
+  "1.3": {
+   "id": "1.3",
+   "line": 67,
+   "optional": false,
+   "step": "Start the endpoint and make sure it answers",
+   "cmd": "./m6/start-endpoint.sh sglang"
+  },
+  "1.4": {
+   "id": "1.4",
+   "line": 85,
+   "optional": false,
+   "step": "Start the endpoint and make sure it answers",
+   "cmd": "curl -si localhost:8000/health"
+  },
+  "2.1": {
+   "id": "2.1",
+   "line": 115,
+   "optional": false,
+   "step": "Run the module 2 client on SGLang without changing it",
+   "cmd": "uv run python m2/api_client.py --prompt \"How do I restart my router?\" --records m6/out/m2-records.jsonl"
+  },
+  "2.2": {
+   "id": "2.2",
+   "line": 160,
+   "optional": false,
+   "step": "Run the module 2 client on SGLang without changing it",
+   "cmd": "curl -s localhost:8000/flush_cache"
+  },
+  "2.3": {
+   "id": "2.3",
+   "line": 181,
+   "optional": false,
+   "step": "Run the module 2 client on SGLang without changing it",
+   "cmd": "curl -N -s localhost:8000/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"small\",\"messages\":[{\"role\":\"system\",\"content\":\"Answer in one line.\"},{\"role\":\"user\",\"content\":\"Say hello.\"}],\"max_tokens\":4,\"stream\":true,\"stream_options\":{\"include_usage\":true}}' | grep prompt_tokens"
+  },
+  "2.4": {
+   "id": "2.4",
+   "line": 199,
+   "optional": false,
+   "step": "Run the module 2 client on SGLang without changing it",
+   "cmd": "curl -N -s localhost:8000/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"small\",\"messages\":[{\"role\":\"system\",\"content\":\"Answer in one line.\"},{\"role\":\"user\",\"content\":\"Say hello.\"}],\"max_tokens\":4,\"stream\":true,\"stream_options\":{\"include_usage\":true}}' | grep prompt_tokens"
+  },
+  "3.1": {
+   "id": "3.1",
+   "line": 223,
+   "optional": false,
+   "step": "Predict, then measure identical, partly shared and unrelated prefixes",
+   "cmd": "head -n 3 m6/policy.txt"
+  },
+  "3.2": {
+   "id": "3.2",
+   "line": 245,
+   "optional": false,
+   "step": "Predict, then measure identical, partly shared and unrelated prefixes",
+   "cmd": "uv run python m6/prefix_probe.py kinds"
+  },
+  "4.1": {
+   "id": "4.1",
+   "line": 288,
+   "optional": false,
+   "step": "Read the tree after a split (laptop route only)",
+   "cmd": "curl -s localhost:8000/flush_cache"
+  },
+  "4.2": {
+   "id": "4.2",
+   "line": 298,
+   "optional": false,
+   "step": "Read the tree after a split (laptop route only)",
+   "cmd": "uv run python m6/prefix_probe.py send --kind cold"
+  },
+  "4.3": {
+   "id": "4.3",
+   "line": 308,
+   "optional": false,
+   "step": "Read the tree after a split (laptop route only)",
+   "cmd": "uv run python m6/prefix_probe.py send --kind partly"
+  },
+  "4.4": {
+   "id": "4.4",
+   "line": 322,
+   "optional": false,
+   "step": "Read the tree after a split (laptop route only)",
+   "cmd": "curl -s localhost:8000/tree"
+  },
+  "4.5": {
+   "id": "4.5",
+   "line": 340,
+   "optional": false,
+   "step": "Read the tree after a split (laptop route only)",
+   "cmd": "uv run python m6/prefix_probe.py send --kind unrelated"
+  },
+  "4.6": {
+   "id": "4.6",
+   "line": 350,
+   "optional": false,
+   "step": "Read the tree after a split (laptop route only)",
+   "cmd": "curl -s localhost:8000/tree"
+  },
+  "5.1": {
+   "id": "5.1",
+   "line": 374,
+   "optional": false,
+   "step": "Read the cache metrics",
+   "cmd": "curl -s localhost:8000/metrics | grep -E '^sglang:(cache_hit_rate|token_usage|num_queue_reqs)'"
+  },
+  "optional-give-the-longer-requests-a-stable-shared-prefix-and-measure-each-traffic-class.1": {
+   "id": "optional-give-the-longer-requests-a-stable-shared-prefix-and-measure-each-traffic-class.1",
+   "line": 414,
+   "optional": true,
+   "step": "Optional: Give the longer requests a stable shared prefix and measure each traffic class",
+   "cmd": "uv run python m6/prefix_probe.py classes --prefix distinct"
+  },
+  "optional-give-the-longer-requests-a-stable-shared-prefix-and-measure-each-traffic-class.2": {
+   "id": "optional-give-the-longer-requests-a-stable-shared-prefix-and-measure-each-traffic-class.2",
+   "line": 438,
+   "optional": true,
+   "step": "Optional: Give the longer requests a stable shared prefix and measure each traffic class",
+   "cmd": "uv run python m6/prefix_probe.py classes --prefix shared"
+  },
+  "optional-move-one-changing-field-to-the-top-of-the-template-and-measure-the-lost-reuse.1": {
+   "id": "optional-move-one-changing-field-to-the-top-of-the-template-and-measure-the-lost-reuse.1",
+   "line": 470,
+   "optional": true,
+   "step": "Optional: Move one changing field to the top of the template and measure the lost reuse",
+   "cmd": "cp m6/template.txt m6/out/template.txt && cat m6/out/template.txt"
+  },
+  "optional-move-one-changing-field-to-the-top-of-the-template-and-measure-the-lost-reuse.2": {
+   "id": "optional-move-one-changing-field-to-the-top-of-the-template-and-measure-the-lost-reuse.2",
+   "line": 486,
+   "optional": true,
+   "step": "Optional: Move one changing field to the top of the template and measure the lost reuse",
+   "cmd": "uv run python m6/prefix_probe.py layout --template m6/out/template.txt --seed 1"
+  },
+  "optional-move-one-changing-field-to-the-top-of-the-template-and-measure-the-lost-reuse.3": {
+   "id": "optional-move-one-changing-field-to-the-top-of-the-template-and-measure-the-lost-reuse.3",
+   "line": 510,
+   "optional": true,
+   "step": "Optional: Move one changing field to the top of the template and measure the lost reuse",
+   "cmd": "cat m6/out/template.txt"
+  },
+  "optional-move-one-changing-field-to-the-top-of-the-template-and-measure-the-lost-reuse.4": {
+   "id": "optional-move-one-changing-field-to-the-top-of-the-template-and-measure-the-lost-reuse.4",
+   "line": 526,
+   "optional": true,
+   "step": "Optional: Move one changing field to the top of the template and measure the lost reuse",
+   "cmd": "uv run python m6/prefix_probe.py layout --template m6/out/template.txt --seed 1"
+  },
+  "optional-move-one-changing-field-to-the-top-of-the-template-and-measure-the-lost-reuse.5": {
+   "id": "optional-move-one-changing-field-to-the-top-of-the-template-and-measure-the-lost-reuse.5",
+   "line": 552,
+   "optional": true,
+   "step": "Optional: Move one changing field to the top of the template and measure the lost reuse",
+   "cmd": "cat m6/out/template.txt"
+  },
+  "optional-move-one-changing-field-to-the-top-of-the-template-and-measure-the-lost-reuse.6": {
+   "id": "optional-move-one-changing-field-to-the-top-of-the-template-and-measure-the-lost-reuse.6",
+   "line": 568,
+   "optional": true,
+   "step": "Optional: Move one changing field to the top of the template and measure the lost reuse",
+   "cmd": "uv run python m6/prefix_probe.py layout --template m6/out/template.txt --seed 2"
+  },
+  "optional-turn-on-constrained-json-output-and-measure-what-it-costs-per-request.1": {
+   "id": "optional-turn-on-constrained-json-output-and-measure-what-it-costs-per-request.1",
+   "line": 600,
+   "optional": true,
+   "step": "Optional: Turn on constrained JSON output and measure what it costs per request",
+   "cmd": "uv run python m6/prefix_probe.py json"
+  }
+ },
+ "order": [
+  "1.1",
+  "1.2",
+  "1.3",
+  "1.4",
+  "2.1",
+  "2.2",
+  "2.3",
+  "2.4",
+  "3.1",
+  "3.2",
+  "4.1",
+  "4.2",
+  "4.3",
+  "4.4",
+  "4.5",
+  "4.6",
+  "5.1",
+  "optional-give-the-longer-requests-a-stable-shared-prefix-and-measure-each-traffic-class.1",
+  "optional-give-the-longer-requests-a-stable-shared-prefix-and-measure-each-traffic-class.2",
+  "optional-move-one-changing-field-to-the-top-of-the-template-and-measure-the-lost-reuse.1",
+  "optional-move-one-changing-field-to-the-top-of-the-template-and-measure-the-lost-reuse.2",
+  "optional-move-one-changing-field-to-the-top-of-the-template-and-measure-the-lost-reuse.3",
+  "optional-move-one-changing-field-to-the-top-of-the-template-and-measure-the-lost-reuse.4",
+  "optional-move-one-changing-field-to-the-top-of-the-template-and-measure-the-lost-reuse.5",
+  "optional-move-one-changing-field-to-the-top-of-the-template-and-measure-the-lost-reuse.6",
+  "optional-turn-on-constrained-json-output-and-measure-what-it-costs-per-request.1"
+ ],
+ "markers": [],
+ "files": {},
+ "inline": {},
+ "prose": {}
+}

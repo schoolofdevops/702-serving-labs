@@ -1,0 +1,293 @@
+{
+ "blocks": {
+  "1.1": {
+   "id": "1.1",
+   "line": 49,
+   "optional": false,
+   "step": "Start the endpoint and make sure it answers",
+   "cmd": "mkdir -p m2/out"
+  },
+  "1.2": {
+   "id": "1.2",
+   "line": 55,
+   "optional": false,
+   "step": "Start the endpoint and make sure it answers",
+   "cmd": "./m2/start-endpoint.sh mock"
+  },
+  "1.3": {
+   "id": "1.3",
+   "line": 67,
+   "optional": false,
+   "step": "Start the endpoint and make sure it answers",
+   "cmd": "./m2/start-endpoint.sh vllm"
+  },
+  "1.4": {
+   "id": "1.4",
+   "line": 82,
+   "optional": false,
+   "step": "Start the endpoint and make sure it answers",
+   "cmd": "curl -si localhost:8000/health"
+  },
+  "2.1": {
+   "id": "2.1",
+   "line": 111,
+   "optional": false,
+   "step": "Read a chat stream and a completion stream",
+   "cmd": "curl -N -s localhost:8000/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"small\",\"messages\":[{\"role\":\"user\",\"content\":\"Say hello.\"}],\"max_tokens\":12,\"stream\":true,\"stream_options\":{\"include_usage\":true}}'"
+  },
+  "2.2": {
+   "id": "2.2",
+   "line": 147,
+   "optional": false,
+   "step": "Read a chat stream and a completion stream",
+   "cmd": "curl -N -s localhost:8000/v1/completions -H 'Content-Type: application/json' -d '{\"model\":\"small\",\"prompt\":\"Say hello.\",\"max_tokens\":6,\"stream\":true}'"
+  },
+  "2.3": {
+   "id": "2.3",
+   "line": 171,
+   "optional": false,
+   "step": "Read a chat stream and a completion stream",
+   "cmd": "curl -s localhost:8000/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"small\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}],\"max_tokens\":100000}' | jq ."
+  },
+  "3.1": {
+   "id": "3.1",
+   "line": 196,
+   "optional": false,
+   "step": "Run the client and keep thinking apart from the answer",
+   "cmd": "uv run python m2/api_client.py --prompt \"Say hello.\" --logprobs"
+  },
+  "4.1": {
+   "id": "4.1",
+   "line": 224,
+   "optional": false,
+   "step": "Check a JSON schema and record how a reply fails",
+   "cmd": "cat > m2/out/ticket.schema.json <<'EOF'\n{\n  \"type\": \"object\",\n  \"required\": [\"category\", \"urgent\"],\n  \"additionalProperties\": false,\n  \"properties\": {\n    \"category\": { \"type\": \"string\" },\n    \"urgent\": { \"type\": \"boolean\" }\n  }\n}\nEOF"
+  },
+  "4.2": {
+   "id": "4.2",
+   "line": 240,
+   "optional": false,
+   "step": "Check a JSON schema and record how a reply fails",
+   "cmd": "uv run python m2/api_client.py --prompt \"Where is my parcel?\" --schema m2/out/ticket.schema.json"
+  },
+  "4.3": {
+   "id": "4.3",
+   "line": 262,
+   "optional": false,
+   "step": "Check a JSON schema and record how a reply fails",
+   "cmd": "uv run python m2/api_client.py --prompt \"Where is my parcel?\" --schema m2/out/ticket.schema.json --max-tokens 9"
+  },
+  "4.4": {
+   "id": "4.4",
+   "line": 287,
+   "optional": false,
+   "step": "Check a JSON schema and record how a reply fails",
+   "cmd": "uv run python m2/api_client.py --prompt \"Say hello.\" --max-tokens 6"
+  },
+  "4.5": {
+   "id": "4.5",
+   "line": 335,
+   "optional": false,
+   "step": "Check a JSON schema and record how a reply fails",
+   "cmd": "uv run python m2/api_client.py --prompt \"Where is my parcel?\" --schema m2/out/ticket.schema.json --fault bad-schema --records m2/out/schema.jsonl"
+  },
+  "4.6": {
+   "id": "4.6",
+   "line": 380,
+   "optional": false,
+   "step": "Check a JSON schema and record how a reply fails",
+   "cmd": "uv run python m2/api_client.py --prompt \"Where is my parcel?\" --schema m2/out/ticket.schema.json --fault bad-schema --records m2/out/schema.jsonl"
+  },
+  "5.1": {
+   "id": "5.1",
+   "line": 409,
+   "optional": false,
+   "step": "Cancel a stream by closing the connection",
+   "cmd": "uv run python m2/api_client.py --prompt \"Write a long answer.\" --cancel-after 8 --max-tokens 100"
+  },
+  "5.2": {
+   "id": "5.2",
+   "line": 455,
+   "optional": false,
+   "step": "Cancel a stream by closing the connection",
+   "cmd": "curl -s localhost:8000/mock/stats | jq -c ."
+  },
+  "5.3": {
+   "id": "5.3",
+   "line": 469,
+   "optional": false,
+   "step": "Cancel a stream by closing the connection",
+   "cmd": "tail -n 1 m2/out/records.jsonl | jq ."
+  },
+  "6.1": {
+   "id": "6.1",
+   "line": 508,
+   "optional": false,
+   "step": "Record three times and the first-event tokens for every request",
+   "cmd": "uv run python m2/api_client.py --prompt \"Say hello.\" --logprobs --records m2/out/three.jsonl"
+  },
+  "6.2": {
+   "id": "6.2",
+   "line": 530,
+   "optional": false,
+   "step": "Record three times and the first-event tokens for every request",
+   "cmd": "uv run python m2/show_records.py m2/out/three.jsonl"
+  },
+  "6.3": {
+   "id": "6.3",
+   "line": 548,
+   "optional": false,
+   "step": "Record three times and the first-event tokens for every request",
+   "cmd": "uv run python m2/show_records.py m2/out/records.jsonl"
+  },
+  "optional-provoke-each-error-class-and-record-how-the-server-answers.1": {
+   "id": "optional-provoke-each-error-class-and-record-how-the-server-answers.1",
+   "line": 572,
+   "optional": true,
+   "step": "Optional: Provoke each error class and record how the server answers",
+   "cmd": "uv run python m2/api_client.py --prompt \"hi\" --max-tokens 100000 --records m2/out/errors.jsonl"
+  },
+  "optional-provoke-each-error-class-and-record-how-the-server-answers.2": {
+   "id": "optional-provoke-each-error-class-and-record-how-the-server-answers.2",
+   "line": 596,
+   "optional": true,
+   "step": "Optional: Provoke each error class and record how the server answers",
+   "cmd": "uv run python m2/api_client.py --prompt \"Where is my parcel?\" --schema m2/out/ticket.schema.json --fault bad-schema --records m2/out/errors.jsonl"
+  },
+  "optional-provoke-each-error-class-and-record-how-the-server-answers.3": {
+   "id": "optional-provoke-each-error-class-and-record-how-the-server-answers.3",
+   "line": 621,
+   "optional": true,
+   "step": "Optional: Provoke each error class and record how the server answers",
+   "cmd": "uv run python m2/api_client.py --prompt \"Say hello.\" --fault stall --timeout 1 --records m2/out/errors.jsonl"
+  },
+  "optional-provoke-each-error-class-and-record-how-the-server-answers.4": {
+   "id": "optional-provoke-each-error-class-and-record-how-the-server-answers.4",
+   "line": 657,
+   "optional": true,
+   "step": "Optional: Provoke each error class and record how the server answers",
+   "cmd": "uv run python m2/api_client.py --prompt \"Say hello.\" --fault http500 --records m2/out/errors.jsonl"
+  },
+  "optional-provoke-each-error-class-and-record-how-the-server-answers.5": {
+   "id": "optional-provoke-each-error-class-and-record-how-the-server-answers.5",
+   "line": 661,
+   "optional": true,
+   "step": "Optional: Provoke each error class and record how the server answers",
+   "cmd": "uv run python m2/api_client.py --prompt \"Say hello.\" --fault midstream-error --records m2/out/errors.jsonl"
+  },
+  "optional-provoke-each-error-class-and-record-how-the-server-answers.6": {
+   "id": "optional-provoke-each-error-class-and-record-how-the-server-answers.6",
+   "line": 697,
+   "optional": true,
+   "step": "Optional: Provoke each error class and record how the server answers",
+   "cmd": "uv run python m2/show_records.py m2/out/errors.jsonl"
+  },
+  "optional-read-the-running-request-metric-before-and-after-a-cancel.1": {
+   "id": "optional-read-the-running-request-metric-before-and-after-a-cancel.1",
+   "line": 726,
+   "optional": true,
+   "step": "Optional: Read the running-request metric before and after a cancel",
+   "cmd": "EVENT_DELAY_MS=300 ./m2/start-endpoint.sh mock"
+  },
+  "optional-read-the-running-request-metric-before-and-after-a-cancel.2": {
+   "id": "optional-read-the-running-request-metric-before-and-after-a-cancel.2",
+   "line": 732,
+   "optional": true,
+   "step": "Optional: Read the running-request metric before and after a cancel",
+   "cmd": "for i in 1 2 3 4 5 6 7 8; do curl -s localhost:8000/metrics | grep num_requests_running; sleep 1; done"
+  },
+  "optional-read-the-running-request-metric-before-and-after-a-cancel.3": {
+   "id": "optional-read-the-running-request-metric-before-and-after-a-cancel.3",
+   "line": 751,
+   "optional": true,
+   "step": "Optional: Read the running-request metric before and after a cancel",
+   "cmd": "uv run python m2/api_client.py --prompt \"Say hello.\" --cancel-after 8 --records m2/out/cancel.jsonl"
+  }
+ },
+ "order": [
+  "1.1",
+  "1.2",
+  "1.3",
+  "1.4",
+  "2.1",
+  "2.2",
+  "2.3",
+  "3.1",
+  "4.1",
+  "4.2",
+  "4.3",
+  "4.4",
+  "4.5",
+  "4.6",
+  "5.1",
+  "5.2",
+  "5.3",
+  "6.1",
+  "6.2",
+  "6.3",
+  "optional-provoke-each-error-class-and-record-how-the-server-answers.1",
+  "optional-provoke-each-error-class-and-record-how-the-server-answers.2",
+  "optional-provoke-each-error-class-and-record-how-the-server-answers.3",
+  "optional-provoke-each-error-class-and-record-how-the-server-answers.4",
+  "optional-provoke-each-error-class-and-record-how-the-server-answers.5",
+  "optional-provoke-each-error-class-and-record-how-the-server-answers.6",
+  "optional-read-the-running-request-metric-before-and-after-a-cancel.1",
+  "optional-read-the-running-request-metric-before-and-after-a-cancel.2",
+  "optional-read-the-running-request-metric-before-and-after-a-cancel.3"
+ ],
+ "markers": [],
+ "files": {
+  "4.f1": {
+   "path": "m2/api_client.py",
+   "lines": [
+    "    content = r[\"content\"]",
+    "    if schema is not None:",
+    "        if r[\"finish_reason\"] == \"length\":",
+    "            return \"length_cut\", \"finish_reason is length: the reply stopped at the token limit\"",
+    "        try:",
+    "            parsed = json.loads(content)",
+    "        except ValueError as e:",
+    "            return \"bad_json\", f\"the answer does not parse as JSON: {e}\"",
+    "        problems = validate(parsed, schema)",
+    "        if problems:",
+    "            return \"schema_mismatch\", \"; \".join(problems)",
+    "        return None, \"\""
+   ]
+  },
+  "4.f2": {
+   "path": "m2/out/ticket.schema.json",
+   "lines": [
+    "{",
+    "  \"type\": \"object\",",
+    "  \"required\": [\"category\", \"urgent\"],",
+    "  \"additionalProperties\": false,",
+    "  \"properties\": {",
+    "    \"category\": { \"type\": \"string\", \"enum\": [\"delivery\", \"billing\", \"other\"] },",
+    "    \"urgent\": { \"type\": \"boolean\" }",
+    "  }",
+    "}"
+   ]
+  },
+  "5.f1": {
+   "path": "m2/api_client.py",
+   "lines": [
+    "                if cancel_after and text_events >= cancel_after:",
+    "                    # Cancel: close the response and the connection, not only stop reading.",
+    "                    r[\"cancelled\"] = True",
+    "                    r[\"cancel_ms\"] = ms()",
+    "                    r[\"events_before_cancel\"] = text_events",
+    "                    break",
+    "            if not r[\"cancelled\"] and not r[\"error_event\"] and (r[\"done\"] or r[\"finish_reason\"]):",
+    "                r[\"completion_ms\"] = ms()",
+    "    except TimeoutError:",
+    "        r[\"timed_out\"] = True",
+    "    except (OSError, http.client.HTTPException) as e:",
+    "        r[\"error_event\"] = {\"message\": f\"{type(e).__name__}: {e}\"}",
+    "    finally:",
+    "        conn.close()"
+   ]
+  }
+ },
+ "inline": {},
+ "prose": {}
+}

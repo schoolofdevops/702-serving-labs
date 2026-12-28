@@ -1,0 +1,138 @@
+{
+ "blocks": {
+  "optional-required-practice-hand-in-the-traffic-sheet.1": {
+   "id": "optional-required-practice-hand-in-the-traffic-sheet.1",
+   "line": 50,
+   "optional": true,
+   "step": "Optional: Required practice (hand-in): the traffic sheet",
+   "cmd": "mkdir -p m1/out && cp m1/traffic-sheet.template.ini m1/out/traffic-sheet.ini"
+  },
+  "optional-required-practice-hand-in-the-traffic-sheet.2": {
+   "id": "optional-required-practice-hand-in-the-traffic-sheet.2",
+   "line": 58,
+   "optional": true,
+   "step": "Optional: Required practice (hand-in): the traffic sheet",
+   "cmd": "[given]\nrequest_rate_per_second = 2\nwindow_seconds = 50\ninput_tokens_class_a = 128\ninput_tokens_class_b = 2048\ninput_tokens_class_c = 1024\n\n[run_a]\nshare_percent_a = 60\nshare_percent_b = 25\nshare_percent_c = 15\nrequests_a =\ntotal_input_tokens =\n[...]"
+  },
+  "optional-required-practice-hand-in-the-traffic-sheet.3": {
+   "id": "optional-required-practice-hand-in-the-traffic-sheet.3",
+   "line": 81,
+   "optional": true,
+   "step": "Optional: Required practice (hand-in): the traffic sheet",
+   "cmd": "${EDITOR:-vi} m1/out/traffic-sheet.ini"
+  },
+  "optional-required-practice-hand-in-the-traffic-sheet.4": {
+   "id": "optional-required-practice-hand-in-the-traffic-sheet.4",
+   "line": 93,
+   "optional": true,
+   "step": "Optional: Required practice (hand-in): the traffic sheet",
+   "cmd": "${EDITOR:-vi} m1/out/traffic-sheet.ini"
+  },
+  "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.1": {
+   "id": "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.1",
+   "line": 117,
+   "optional": true,
+   "step": "Optional: Serve the small model on a private, bounded endpoint and save the first streamed response",
+   "cmd": "docker run --rm --gpus all --ipc=host \\\n  -p 127.0.0.1:8000:8000 \\\n  -v \"$HF_HOME:/root/.cache/huggingface\" \\\n  \"$VLLM_IMAGE\" \\\n  --model \"$SMALL_MODEL\" --revision \"$SMALL_MODEL_REVISION\" \\\n  --served-model-name small \\\n  --host 0.0.0.0 --port 8000 \\\n  --max-model-len 4096 \\\n  --override-generation-config '{\"max_new_tokens\": 128}'"
+  },
+  "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.2": {
+   "id": "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.2",
+   "line": 139,
+   "optional": true,
+   "step": "Optional: Serve the small model on a private, bounded endpoint and save the first streamed response",
+   "cmd": "./m1/start-endpoint.sh vllm"
+  },
+  "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.3": {
+   "id": "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.3",
+   "line": 156,
+   "optional": true,
+   "step": "Optional: Serve the small model on a private, bounded endpoint and save the first streamed response",
+   "cmd": "./m1/start-endpoint.sh mock"
+  },
+  "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.4": {
+   "id": "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.4",
+   "line": 168,
+   "optional": true,
+   "step": "Optional: Serve the small model on a private, bounded endpoint and save the first streamed response",
+   "cmd": "curl -i localhost:8000/health"
+  },
+  "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.5": {
+   "id": "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.5",
+   "line": 195,
+   "optional": true,
+   "step": "Optional: Serve the small model on a private, bounded endpoint and save the first streamed response",
+   "cmd": "lsof -nP -iTCP:8000 -sTCP:LISTEN"
+  },
+  "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.6": {
+   "id": "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.6",
+   "line": 212,
+   "optional": true,
+   "step": "Optional: Serve the small model on a private, bounded endpoint and save the first streamed response",
+   "cmd": "curl -N -s localhost:8000/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"small\",\"messages\":[{\"role\":\"user\",\"content\":\"Say hello.\"}],\"stream\":true,\"max_tokens\":8}'"
+  },
+  "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.7": {
+   "id": "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.7",
+   "line": 262,
+   "optional": true,
+   "step": "Optional: Serve the small model on a private, bounded endpoint and save the first streamed response",
+   "cmd": "curl -s localhost:8000/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"small\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}],\"max_tokens\":100000}' | jq ."
+  },
+  "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.8": {
+   "id": "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.8",
+   "line": 300,
+   "optional": true,
+   "step": "Optional: Serve the small model on a private, bounded endpoint and save the first streamed response",
+   "cmd": "uv run python m1/stream_client.py --prompt \"Explain in two sentences what a serving engine does.\" --max-tokens 64 --logprobs --out m1/out/first-response.json"
+  },
+  "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.9": {
+   "id": "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.9",
+   "line": 334,
+   "optional": true,
+   "step": "Optional: Serve the small model on a private, bounded endpoint and save the first streamed response",
+   "cmd": "jq -c '.events[] | {t_ms, content: .data.choices[0].delta.content}' m1/out/first-response.json | head -5"
+  },
+  "optional-add-concurrent-clients-and-read-the-first-latency-curve-live-or-from-the-recorded-run.1": {
+   "id": "optional-add-concurrent-clients-and-read-the-first-latency-curve-live-or-from-the-recorded-run.1",
+   "line": 368,
+   "optional": true,
+   "step": "Optional: Add concurrent clients and read the first latency curve, live or from the recorded run",
+   "cmd": "uv run python m1/sweep.py --levels 1 2 4 8 --out m1/out/curve.csv"
+  },
+  "optional-add-concurrent-clients-and-read-the-first-latency-curve-live-or-from-the-recorded-run.2": {
+   "id": "optional-add-concurrent-clients-and-read-the-first-latency-curve-live-or-from-the-recorded-run.2",
+   "line": 372,
+   "optional": true,
+   "step": "Optional: Add concurrent clients and read the first latency curve, live or from the recorded run",
+   "cmd": "column -s, -t m1/out/curve.csv"
+  },
+  "optional-add-concurrent-clients-and-read-the-first-latency-curve-live-or-from-the-recorded-run.3": {
+   "id": "optional-add-concurrent-clients-and-read-the-first-latency-curve-live-or-from-the-recorded-run.3",
+   "line": 400,
+   "optional": true,
+   "step": "Optional: Add concurrent clients and read the first latency curve, live or from the recorded run",
+   "cmd": "column -s, -t m1/recorded/curve.csv"
+  }
+ },
+ "order": [
+  "optional-required-practice-hand-in-the-traffic-sheet.1",
+  "optional-required-practice-hand-in-the-traffic-sheet.2",
+  "optional-required-practice-hand-in-the-traffic-sheet.3",
+  "optional-required-practice-hand-in-the-traffic-sheet.4",
+  "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.1",
+  "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.2",
+  "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.3",
+  "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.4",
+  "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.5",
+  "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.6",
+  "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.7",
+  "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.8",
+  "optional-serve-the-small-model-on-a-private-bounded-endpoint-and-save-the-first-streamed-response.9",
+  "optional-add-concurrent-clients-and-read-the-first-latency-curve-live-or-from-the-recorded-run.1",
+  "optional-add-concurrent-clients-and-read-the-first-latency-curve-live-or-from-the-recorded-run.2",
+  "optional-add-concurrent-clients-and-read-the-first-latency-curve-live-or-from-the-recorded-run.3"
+ ],
+ "markers": [],
+ "files": {},
+ "inline": {},
+ "prose": {}
+}

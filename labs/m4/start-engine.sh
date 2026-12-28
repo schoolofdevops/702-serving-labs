@@ -34,7 +34,7 @@ case "${1:-}" in
       "$VLLM_IMAGE" \
       --model "$SMALL_MODEL" --revision "$SMALL_MODEL_REVISION" \
       --served-model-name small --host 0.0.0.0 --port 8000 \
-      --max-model-len 4096 --block-size 16 \
+      --max-model-len "$((KV_BLOCKS * 16 - 64))" --block-size 16 \
       --max-num-seqs "$SEATS" --max-num-batched-tokens "$BUDGET" \
       --num-gpu-blocks-override "$KV_BLOCKS"
     ;;

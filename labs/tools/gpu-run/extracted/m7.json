@@ -1,0 +1,317 @@
+{
+ "blocks": {
+  "1.1": {
+   "id": "1.1",
+   "line": 49,
+   "optional": false,
+   "step": "Start the endpoints and see that both answer",
+   "cmd": "mkdir -p m7/out"
+  },
+  "1.2": {
+   "id": "1.2",
+   "line": 55,
+   "optional": false,
+   "step": "Start the endpoints and see that both answer",
+   "cmd": "./m7/start-stand-in.sh"
+  },
+  "1.3": {
+   "id": "1.3",
+   "line": 68,
+   "optional": false,
+   "step": "Start the endpoints and see that both answer",
+   "cmd": "./m7/start-engines.sh vllm"
+  },
+  "1.4": {
+   "id": "1.4",
+   "line": 87,
+   "optional": false,
+   "step": "Start the endpoints and see that both answer",
+   "cmd": "curl -si localhost:8000/health"
+  },
+  "2.1": {
+   "id": "2.1",
+   "line": 119,
+   "optional": false,
+   "step": "Read the same reply from both engines",
+   "cmd": "curl -s localhost:8000/vllm/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"small\",\"messages\":[{\"role\":\"user\",\"content\":\"Say hello.\"}],\"max_tokens\":200}' | jq .choices[0].message"
+  },
+  "2.2": {
+   "id": "2.2",
+   "line": 151,
+   "optional": false,
+   "step": "Read the same reply from both engines",
+   "cmd": "curl -s localhost:8000/sglang/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"small\",\"messages\":[{\"role\":\"user\",\"content\":\"Say hello.\"}],\"max_tokens\":200}' | jq .choices[0].message"
+  },
+  "3.1": {
+   "id": "3.1",
+   "line": 205,
+   "optional": false,
+   "step": "Run the suite on vLLM and keep the baseline",
+   "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000/vllm --label vllm"
+  },
+  "4.1": {
+   "id": "4.1",
+   "line": 250,
+   "optional": false,
+   "step": "Run the same suite on SGLang and read each difference",
+   "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000/sglang --label sglang"
+  },
+  "4.2": {
+   "id": "4.2",
+   "line": 310,
+   "optional": false,
+   "step": "Run the same suite on SGLang and read each difference",
+   "cmd": "uv run python m7/behaviour_suite.py compare m7/out/vllm.json m7/out/sglang.json"
+  },
+  "4.3": {
+   "id": "4.3",
+   "line": 354,
+   "optional": false,
+   "step": "Run the same suite on SGLang and read each difference",
+   "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000/sglang --label sglang"
+  },
+  "4.4": {
+   "id": "4.4",
+   "line": 400,
+   "optional": false,
+   "step": "Run the same suite on SGLang and read each difference",
+   "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000/vllm --label vllm"
+  },
+  "5.1": {
+   "id": "5.1",
+   "line": 445,
+   "optional": false,
+   "step": "Add a case that catches a tool call with the wrong argument",
+   "cmd": "cat > m7/out/wrong-argument.json <<'EOF'\n{\n  \"cases\": [\n    {\n      \"id\": \"tool-call-right-order\",\n      \"request\": {\n        \"messages\": [{ \"role\": \"user\", \"content\": \"Where is order 1042?\" }],\n        \"max_tokens\": 200,\n        \"tools\": [\n          {\n            \"type\": \"function\",\n            \"function\": {\n              \"name\": \"get_order_status\",\n              \"description\": \"Look up the status of one order.\",\n              \"parameters\": {\n                \"type\": \"object\",\n                \"required\": [\"order_id\"],\n                \"properties\": { \"order_id\": { \"type\": \"integer\" } }\n              }\n            }\n          }\n        ]\n      },\n      \"checks\": [\n        { \"kind\": \"status\", \"equals\": 200 },\n        { \"kind\": \"tool_args_parse\" },\n        { \"kind\": \"tool_args_schema\" },\n        { \"kind\": \"tool_arg_equals\", \"name\": \"order_id\", \"value\": 1042 }\n      ]\n    }\n  ]\n}\nEOF"
+  },
+  "5.2": {
+   "id": "5.2",
+   "line": 483,
+   "optional": false,
+   "step": "Add a case that catches a tool call with the wrong argument",
+   "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000/vllm --label vllm --cases m7/cases.json m7/out/wrong-argument.json"
+  },
+  "5.3": {
+   "id": "5.3",
+   "line": 505,
+   "optional": false,
+   "step": "Add a case that catches a tool call with the wrong argument",
+   "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000/sglang --label sglang --cases m7/cases.json m7/out/wrong-argument.json"
+  },
+  "5.4": {
+   "id": "5.4",
+   "line": 556,
+   "optional": false,
+   "step": "Add a case that catches a tool call with the wrong argument",
+   "cmd": "jq '.cases[0].request' m7/out/wrong-argument.json | curl -s localhost:8000/sglang/v1/chat/completions -H 'Content-Type: application/json' -d @- | jq '.choices[0].message.tool_calls'"
+  },
+  "6.1": {
+   "id": "6.1",
+   "line": 592,
+   "optional": false,
+   "step": "Add a case that catches an empty final answer",
+   "cmd": "curl -s localhost:8000/vllm/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"small\",\"messages\":[{\"role\":\"user\",\"content\":\"Say hello.\"}],\"max_tokens\":16}' | jq .choices[0]"
+  },
+  "6.2": {
+   "id": "6.2",
+   "line": 639,
+   "optional": false,
+   "step": "Add a case that catches an empty final answer",
+   "cmd": "cat > m7/out/empty-answer.json <<'EOF'\n{\n  \"cases\": [\n    {\n      \"id\": \"final-answer-not-cut-off\",\n      \"request\": {\n        \"messages\": [{ \"role\": \"user\", \"content\": \"Say hello.\" }],\n        \"max_tokens\": 16\n      },\n      \"checks\": [\n        { \"kind\": \"status\", \"equals\": 200 },\n        { \"kind\": \"finish_reason\", \"equals\": \"stop\" },\n        { \"kind\": \"answer_not_empty\" }\n      ]\n    }\n  ]\n}\nEOF"
+  },
+  "6.3": {
+   "id": "6.3",
+   "line": 662,
+   "optional": false,
+   "step": "Add a case that catches an empty final answer",
+   "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000/vllm --label vllm --cases m7/cases.json m7/out/wrong-argument.json m7/out/empty-answer.json"
+  },
+  "6.4": {
+   "id": "6.4",
+   "line": 707,
+   "optional": false,
+   "step": "Add a case that catches an empty final answer",
+   "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000/sglang --label sglang --cases m7/cases.json m7/out/wrong-argument.json m7/out/empty-answer.json"
+  },
+  "7.1": {
+   "id": "7.1",
+   "line": 774,
+   "optional": false,
+   "step": "Compare both runs and name the cause of each difference",
+   "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000/vllm --label vllm --cases m7/cases.json m7/out/wrong-argument.json m7/out/empty-answer.json"
+  },
+  "7.2": {
+   "id": "7.2",
+   "line": 795,
+   "optional": false,
+   "step": "Compare both runs and name the cause of each difference",
+   "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000/sglang --label sglang --cases m7/cases.json m7/out/wrong-argument.json m7/out/empty-answer.json"
+  },
+  "7.3": {
+   "id": "7.3",
+   "line": 820,
+   "optional": false,
+   "step": "Compare both runs and name the cause of each difference",
+   "cmd": "uv run python m7/behaviour_suite.py compare m7/out/vllm.json m7/out/sglang.json"
+  },
+  "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.1": {
+   "id": "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.1",
+   "line": 857,
+   "optional": true,
+   "step": "Optional: Load one adapter on each engine and add a case for it",
+   "cmd": "curl -s localhost:8000/sglang/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"ticket-adapter\",\"messages\":[{\"role\":\"user\",\"content\":\"Where is my order?\"}]}' | jq ."
+  },
+  "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.2": {
+   "id": "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.2",
+   "line": 876,
+   "optional": true,
+   "step": "Optional: Load one adapter on each engine and add a case for it",
+   "cmd": "cat > m7/out/adapter.json <<'EOF'\n{\n  \"cases\": [\n    {\n      \"id\": \"adapter-answers\",\n      \"request\": {\n        \"model\": \"{adapter_model}\",\n        \"messages\": [{ \"role\": \"user\", \"content\": \"Where is my order?\" }],\n        \"max_tokens\": 200\n      },\n      \"checks\": [\n        { \"kind\": \"status\", \"equals\": 200 },\n        { \"kind\": \"answer_contains\", \"text\": \"[ticket adapter]\" }\n      ]\n    }\n  ]\n}\nEOF"
+  },
+  "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.3": {
+   "id": "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.3",
+   "line": 899,
+   "optional": true,
+   "step": "Optional: Load one adapter on each engine and add a case for it",
+   "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000/vllm --label vllm-adapter --cases m7/out/adapter.json --set adapter_model=ticket-adapter"
+  },
+  "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.4": {
+   "id": "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.4",
+   "line": 914,
+   "optional": true,
+   "step": "Optional: Load one adapter on each engine and add a case for it",
+   "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000/sglang --label sglang-adapter --cases m7/out/adapter.json --set adapter_model=ticket-adapter"
+  },
+  "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.5": {
+   "id": "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.5",
+   "line": 931,
+   "optional": true,
+   "step": "Optional: Load one adapter on each engine and add a case for it",
+   "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000/sglang --label sglang-adapter --cases m7/out/adapter.json --set adapter_model=small:ticket-adapter"
+  },
+  "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.6": {
+   "id": "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.6",
+   "line": 946,
+   "optional": true,
+   "step": "Optional: Load one adapter on each engine and add a case for it",
+   "cmd": "./m7/start-engines.sh vllm --adapter"
+  },
+  "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.7": {
+   "id": "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.7",
+   "line": 954,
+   "optional": true,
+   "step": "Optional: Load one adapter on each engine and add a case for it",
+   "cmd": "./m7/start-engines.sh sglang --adapter"
+  },
+  "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.1": {
+   "id": "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.1",
+   "line": 964,
+   "optional": true,
+   "step": "Optional: Compare the grammar backends of the two engines on one schema",
+   "cmd": "cat > m7/out/schema.json <<'EOF'\n{\n  \"cases\": [\n    {\n      \"id\": \"ticket-schema\",\n      \"request\": {\n        \"messages\": [{ \"role\": \"user\", \"content\": \"Where is my order?\" }],\n        \"max_tokens\": 200,\n        \"response_format\": {\n          \"type\": \"json_schema\",\n          \"json_schema\": {\n            \"name\": \"ticket\",\n            \"schema\": {\n              \"type\": \"object\",\n              \"required\": [\"category\", \"urgent\"],\n              \"additionalProperties\": false,\n              \"properties\": {\n                \"category\": { \"type\": \"string\", \"enum\": [\"delivery\", \"billing\", \"other\"] },\n                \"urgent\": { \"type\": \"boolean\" }\n              }\n            }\n          }\n        }\n      },\n      \"checks\": [\n        { \"kind\": \"status\", \"equals\": 200 },\n        { \"kind\": \"finish_reason\", \"equals\": \"stop\" },\n        { \"kind\": \"answer_parses\" },\n        { \"kind\": \"answer_fits\" }\n      ]\n    }\n  ]\n}\nEOF"
+  },
+  "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.2": {
+   "id": "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.2",
+   "line": 1003,
+   "optional": true,
+   "step": "Optional: Compare the grammar backends of the two engines on one schema",
+   "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000/vllm --label vllm-schema --cases m7/out/schema.json"
+  },
+  "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.3": {
+   "id": "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.3",
+   "line": 1018,
+   "optional": true,
+   "step": "Optional: Compare the grammar backends of the two engines on one schema",
+   "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000/sglang --label sglang-schema --cases m7/out/schema.json"
+  },
+  "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.4": {
+   "id": "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.4",
+   "line": 1033,
+   "optional": true,
+   "step": "Optional: Compare the grammar backends of the two engines on one schema",
+   "cmd": "./m7/start-engines.sh vllm --backend xgrammar"
+  },
+  "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.5": {
+   "id": "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.5",
+   "line": 1041,
+   "optional": true,
+   "step": "Optional: Compare the grammar backends of the two engines on one schema",
+   "cmd": "./m7/start-engines.sh sglang --backend xgrammar"
+  }
+ },
+ "order": [
+  "1.1",
+  "1.2",
+  "1.3",
+  "1.4",
+  "2.1",
+  "2.2",
+  "3.1",
+  "4.1",
+  "4.2",
+  "4.3",
+  "4.4",
+  "5.1",
+  "5.2",
+  "5.3",
+  "5.4",
+  "6.1",
+  "6.2",
+  "6.3",
+  "6.4",
+  "7.1",
+  "7.2",
+  "7.3",
+  "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.1",
+  "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.2",
+  "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.3",
+  "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.4",
+  "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.5",
+  "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.6",
+  "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.7",
+  "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.1",
+  "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.2",
+  "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.3",
+  "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.4",
+  "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.5"
+ ],
+ "markers": [],
+ "files": {
+  "3.f1": {
+   "path": "m7/cases.json",
+   "lines": [
+    "    {",
+    "      \"id\": \"thinking-split\",",
+    "      \"request\": {",
+    "        \"messages\": [{ \"role\": \"user\", \"content\": \"Say hello.\" }],",
+    "        \"max_tokens\": 200",
+    "      },",
+    "      \"checks\": [",
+    "        { \"kind\": \"status\", \"equals\": 200 },",
+    "        { \"kind\": \"reasoning_field_filled\", \"field\": \"reasoning\" },",
+    "        { \"kind\": \"answer_not_empty\" }",
+    "      ]",
+    "    },"
+   ]
+  },
+  "4.f1": {
+   "path": "m7/cases.json",
+   "lines": [
+    "        { \"kind\": \"reasoning_field_filled\", \"field\": [\"reasoning\", \"reasoning_content\"] },"
+   ]
+  },
+  "6.f1": {
+   "path": "m7/out/empty-answer.json",
+   "lines": [
+    "        \"max_tokens\": 200"
+   ]
+  }
+ },
+ "inline": {},
+ "prose": {
+  "start-engines.sh sglang": {
+   "line": 270,
+   "cmd": "./m7/start-engines.sh sglang"
+  }
+ }
+}

@@ -1,0 +1,290 @@
+{
+ "blocks": {
+  "1.1": {
+   "id": "1.1",
+   "line": 46,
+   "optional": false,
+   "step": "Fetch the source at the pinned tag",
+   "cmd": "./m3/fetch-source.sh"
+  },
+  "1.2": {
+   "id": "1.2",
+   "line": 58,
+   "optional": false,
+   "step": "Fetch the source at the pinned tag",
+   "cmd": "git -C ../vllm-src describe --tags"
+  },
+  "2.1": {
+   "id": "2.1",
+   "line": 72,
+   "optional": false,
+   "step": "Open the request map",
+   "cmd": "uv run python m3/request_map.py"
+  },
+  "2.2": {
+   "id": "2.2",
+   "line": 96,
+   "optional": false,
+   "step": "Open the request map",
+   "cmd": "uv run python m3/request_map.py check"
+  },
+  "3.1": {
+   "id": "3.1",
+   "line": 112,
+   "optional": false,
+   "step": "Follow the request through the API server",
+   "cmd": "uv run python m3/request_map.py show admission"
+  },
+  "3.2": {
+   "id": "3.2",
+   "line": 161,
+   "optional": false,
+   "step": "Follow the request through the API server",
+   "cmd": "uv run python m3/request_map.py note admission \"template and token ids in the API server; the length check is in input_processor\""
+  },
+  "3.3": {
+   "id": "3.3",
+   "line": 173,
+   "optional": false,
+   "step": "Follow the request through the API server",
+   "cmd": "uv run python m3/request_map.py show engine-core"
+  },
+  "3.4": {
+   "id": "3.4",
+   "line": 210,
+   "optional": false,
+   "step": "Follow the request through the API server",
+   "cmd": "uv run python m3/request_map.py note engine-core \"add_request_async hands the request to the engine core; one step is schedule, execute, sample, update_from_output\""
+  },
+  "4.1": {
+   "id": "4.1",
+   "line": 224,
+   "optional": false,
+   "step": "Read the scheduler and the KV manager",
+   "cmd": "uv run python m3/request_map.py show scheduler"
+  },
+  "4.2": {
+   "id": "4.2",
+   "line": 255,
+   "optional": false,
+   "step": "Read the scheduler and the KV manager",
+   "cmd": "uv run python m3/request_map.py note scheduler \"no prefill or decode phase; add_request puts the request in waiting\""
+  },
+  "4.3": {
+   "id": "4.3",
+   "line": 267,
+   "optional": false,
+   "step": "Read the scheduler and the KV manager",
+   "cmd": "uv run python m3/request_map.py show kv-manager"
+  },
+  "4.4": {
+   "id": "4.4",
+   "line": 311,
+   "optional": false,
+   "step": "Read the scheduler and the KV manager",
+   "cmd": "uv run python m3/request_map.py note kv-manager \"get_computed_blocks reuses cache; allocate_slots gives room or refuses\""
+  },
+  "4.5": {
+   "id": "4.5",
+   "line": 323,
+   "optional": false,
+   "step": "Read the scheduler and the KV manager",
+   "cmd": "grep -n -e \"kv_cache_manager.get_computed_blocks(\" -e \"kv_cache_manager.allocate_slots(\" ../vllm-src/vllm/v1/core/sched/scheduler.py"
+  },
+  "5.1": {
+   "id": "5.1",
+   "line": 342,
+   "optional": false,
+   "step": "Read the worker, the model runner and the way back",
+   "cmd": "uv run python m3/request_map.py show worker"
+  },
+  "5.2": {
+   "id": "5.2",
+   "line": 374,
+   "optional": false,
+   "step": "Read the worker, the model runner and the way back",
+   "cmd": "uv run python m3/request_map.py note worker \"one GPU gets the uni executor: the worker runs inside the engine core process\""
+  },
+  "5.3": {
+   "id": "5.3",
+   "line": 386,
+   "optional": false,
+   "step": "Read the worker, the model runner and the way back",
+   "cmd": "uv run python m3/request_map.py show model-runner"
+  },
+  "5.4": {
+   "id": "5.4",
+   "line": 418,
+   "optional": false,
+   "step": "Read the worker, the model runner and the way back",
+   "cmd": "uv run python m3/request_map.py note model-runner \"execute_model runs the pass; sample_tokens picks the next token\""
+  },
+  "5.5": {
+   "id": "5.5",
+   "line": 430,
+   "optional": false,
+   "step": "Read the worker, the model runner and the way back",
+   "cmd": "uv run python m3/request_map.py show output-processing"
+  },
+  "5.6": {
+   "id": "5.6",
+   "line": 467,
+   "optional": false,
+   "step": "Read the worker, the model runner and the way back",
+   "cmd": "uv run python m3/request_map.py note output-processing \"output_handler pulls engine output; process_outputs turns ids into text for each request\""
+  },
+  "6.1": {
+   "id": "6.1",
+   "line": 481,
+   "optional": false,
+   "step": "Find where a waiting, a running and a finished request sit",
+   "cmd": "uv run python m3/request_map.py show waiting"
+  },
+  "6.2": {
+   "id": "6.2",
+   "line": 507,
+   "optional": false,
+   "step": "Find where a waiting, a running and a finished request sit",
+   "cmd": "uv run python m3/request_map.py note waiting \"self.waiting queue, filled by add_request, which also writes self.requests\""
+  },
+  "6.3": {
+   "id": "6.3",
+   "line": 519,
+   "optional": false,
+   "step": "Find where a waiting, a running and a finished request sit",
+   "cmd": "uv run python m3/request_map.py show running"
+  },
+  "6.4": {
+   "id": "6.4",
+   "line": 546,
+   "optional": false,
+   "step": "Find where a waiting, a running and a finished request sit",
+   "cmd": "uv run python m3/request_map.py note running \"self.running list; a request joins it when popped from waiting\""
+  },
+  "6.5": {
+   "id": "6.5",
+   "line": 558,
+   "optional": false,
+   "step": "Find where a waiting, a running and a finished request sit",
+   "cmd": "uv run python m3/request_map.py show finished"
+  },
+  "6.6": {
+   "id": "6.6",
+   "line": 585,
+   "optional": false,
+   "step": "Find where a waiting, a running and a finished request sit",
+   "cmd": "uv run python m3/request_map.py note finished \"id goes on finished_req_ids, blocks freed, entry deleted from self.requests\""
+  },
+  "7.1": {
+   "id": "7.1",
+   "line": 599,
+   "optional": false,
+   "step": "Break it with a stale file name",
+   "cmd": "ls ../vllm-src/vllm/v1/worker/gpu_model_runner.py"
+  },
+  "7.2": {
+   "id": "7.2",
+   "line": 611,
+   "optional": false,
+   "step": "Break it with a stale file name",
+   "cmd": "ls ../vllm-src/vllm/v1/worker/gpu/model_runner.py"
+  },
+  "8.1": {
+   "id": "8.1",
+   "line": 627,
+   "optional": false,
+   "step": "Read your notes",
+   "cmd": "uv run python m3/request_map.py notes"
+  },
+  "optional-turn-on-request-logging-on-a-live-server-and-match-the-log-lines-to-the-stops.1": {
+   "id": "optional-turn-on-request-logging-on-a-live-server-and-match-the-log-lines-to-the-stops.1",
+   "line": 658,
+   "optional": true,
+   "step": "Optional: Turn on request logging on a live server and match the log lines to the stops",
+   "cmd": "grep -rn -e \"Received request %s\" -e \"Added request %s\" -e \"Request %s aborted\" -e \"Waiting: %d reqs\" ../vllm-src/vllm --include='*.py'"
+  },
+  "optional-turn-on-request-logging-on-a-live-server-and-match-the-log-lines-to-the-stops.2": {
+   "id": "optional-turn-on-request-logging-on-a-live-server-and-match-the-log-lines-to-the-stops.2",
+   "line": 688,
+   "optional": true,
+   "step": "Optional: Turn on request logging on a live server and match the log lines to the stops",
+   "cmd": "./m3/start-logged.sh"
+  },
+  "optional-turn-on-request-logging-on-a-live-server-and-match-the-log-lines-to-the-stops.3": {
+   "id": "optional-turn-on-request-logging-on-a-live-server-and-match-the-log-lines-to-the-stops.3",
+   "line": 703,
+   "optional": true,
+   "step": "Optional: Turn on request logging on a live server and match the log lines to the stops",
+   "cmd": "docker top m3-vllm"
+  },
+  "optional-turn-on-request-logging-on-a-live-server-and-match-the-log-lines-to-the-stops.4": {
+   "id": "optional-turn-on-request-logging-on-a-live-server-and-match-the-log-lines-to-the-stops.4",
+   "line": 720,
+   "optional": true,
+   "step": "Optional: Turn on request logging on a live server and match the log lines to the stops",
+   "cmd": "curl -s localhost:8000/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"small\",\"messages\":[{\"role\":\"user\",\"content\":\"Say hello.\"}],\"max_tokens\":16}'"
+  },
+  "optional-turn-on-request-logging-on-a-live-server-and-match-the-log-lines-to-the-stops.5": {
+   "id": "optional-turn-on-request-logging-on-a-live-server-and-match-the-log-lines-to-the-stops.5",
+   "line": 734,
+   "optional": true,
+   "step": "Optional: Turn on request logging on a live server and match the log lines to the stops",
+   "cmd": "docker logs m3-vllm 2>&1 | grep -e \"Received request\" -e \"Added request\" -e \"Running:\""
+  },
+  "optional-turn-on-request-logging-on-a-live-server-and-match-the-log-lines-to-the-stops.6": {
+   "id": "optional-turn-on-request-logging-on-a-live-server-and-match-the-log-lines-to-the-stops.6",
+   "line": 750,
+   "optional": true,
+   "step": "Optional: Turn on request logging on a live server and match the log lines to the stops",
+   "cmd": "curl -s -N --max-time 1 localhost:8000/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"small\",\"messages\":[{\"role\":\"user\",\"content\":\"Write a long story.\"}],\"max_tokens\":400,\"stream\":true}'"
+  },
+  "optional-turn-on-request-logging-on-a-live-server-and-match-the-log-lines-to-the-stops.7": {
+   "id": "optional-turn-on-request-logging-on-a-live-server-and-match-the-log-lines-to-the-stops.7",
+   "line": 768,
+   "optional": true,
+   "step": "Optional: Turn on request logging on a live server and match the log lines to the stops",
+   "cmd": "docker logs m3-vllm 2>&1 | grep \"aborted\""
+  }
+ },
+ "order": [
+  "1.1",
+  "1.2",
+  "2.1",
+  "2.2",
+  "3.1",
+  "3.2",
+  "3.3",
+  "3.4",
+  "4.1",
+  "4.2",
+  "4.3",
+  "4.4",
+  "4.5",
+  "5.1",
+  "5.2",
+  "5.3",
+  "5.4",
+  "5.5",
+  "5.6",
+  "6.1",
+  "6.2",
+  "6.3",
+  "6.4",
+  "6.5",
+  "6.6",
+  "7.1",
+  "7.2",
+  "8.1",
+  "optional-turn-on-request-logging-on-a-live-server-and-match-the-log-lines-to-the-stops.1",
+  "optional-turn-on-request-logging-on-a-live-server-and-match-the-log-lines-to-the-stops.2",
+  "optional-turn-on-request-logging-on-a-live-server-and-match-the-log-lines-to-the-stops.3",
+  "optional-turn-on-request-logging-on-a-live-server-and-match-the-log-lines-to-the-stops.4",
+  "optional-turn-on-request-logging-on-a-live-server-and-match-the-log-lines-to-the-stops.5",
+  "optional-turn-on-request-logging-on-a-live-server-and-match-the-log-lines-to-the-stops.6",
+  "optional-turn-on-request-logging-on-a-live-server-and-match-the-log-lines-to-the-stops.7"
+ ],
+ "markers": [],
+ "files": {},
+ "inline": {},
+ "prose": {}
+}

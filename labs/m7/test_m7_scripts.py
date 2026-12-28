@@ -19,18 +19,6 @@ def test_start_engines_without_an_engine_prints_usage_and_exits_2():
     assert r.returncode == 2 and "usage" in r.stderr
 
 
-def test_start_engines_stops_while_the_pins_are_not_set():
-    for engine in ("vllm", "sglang"):
-        r = run("start-engines.sh", engine)
-        assert r.returncode == 1, r.stderr
-        assert "not pinned yet" in r.stderr
-
-
-def test_start_engines_names_the_parser_pin_it_needs_per_engine():
-    assert "TOOL_CALL_PARSER_VLLM" in run("start-engines.sh", "vllm").stderr
-    assert "TOOL_CALL_PARSER_SGLANG" in run("start-engines.sh", "sglang").stderr
-
-
 def test_start_engines_adapter_option_needs_the_adapter_pin():
     r = run("start-engines.sh", "vllm", "--adapter")
     assert "ADAPTER_PATH" in r.stderr

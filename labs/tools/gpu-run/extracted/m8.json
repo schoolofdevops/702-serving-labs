@@ -1,0 +1,349 @@
+{
+ "blocks": {
+  "1.1": {
+   "id": "1.1",
+   "line": 49,
+   "optional": false,
+   "step": "Freeze the comparison before any run",
+   "cmd": "mkdir -p m8/out"
+  },
+  "1.2": {
+   "id": "1.2",
+   "line": 55,
+   "optional": false,
+   "step": "Freeze the comparison before any run",
+   "cmd": "uv run python m8/make_workloads.py"
+  },
+  "1.3": {
+   "id": "1.3",
+   "line": 71,
+   "optional": false,
+   "step": "Freeze the comparison before any run",
+   "cmd": "head -n 1 m8/out/workloads/chat.jsonl | jq ."
+  },
+  "1.4": {
+   "id": "1.4",
+   "line": 88,
+   "optional": false,
+   "step": "Freeze the comparison before any run",
+   "cmd": "uv run python m8/freeze_sheet.py write --engines mock-a mock-b"
+  },
+  "2.1": {
+   "id": "2.1",
+   "line": 121,
+   "optional": false,
+   "step": "See a cold start and a warm start on one engine",
+   "cmd": "VLLM_SERVER_DEV_MODE=1 ./m8/start-engine.sh mock-a"
+  },
+  "2.2": {
+   "id": "2.2",
+   "line": 133,
+   "optional": false,
+   "step": "See a cold start and a warm start on one engine",
+   "cmd": "VLLM_SERVER_DEV_MODE=1 ./m8/start-engine.sh vllm"
+  },
+  "2.3": {
+   "id": "2.3",
+   "line": 141,
+   "optional": false,
+   "step": "See a cold start and a warm start on one engine",
+   "cmd": "curl -si localhost:8000/health"
+  },
+  "2.4": {
+   "id": "2.4",
+   "line": 157,
+   "optional": false,
+   "step": "See a cold start and a warm start on one engine",
+   "cmd": "uv run python m8/paired_run.py --engine mock-a --workload chat --concurrency 4 --no-warmup --no-clear --out-dir m8/out/scratch"
+  },
+  "2.5": {
+   "id": "2.5",
+   "line": 174,
+   "optional": false,
+   "step": "See a cold start and a warm start on one engine",
+   "cmd": "uv run python m8/paired_run.py --engine mock-a --workload chat --concurrency 4 --no-warmup --no-clear --out-dir m8/out/scratch"
+  },
+  "2.6": {
+   "id": "2.6",
+   "line": 195,
+   "optional": false,
+   "step": "See a cold start and a warm start on one engine",
+   "cmd": "uv run python m8/paired_run.py --engine mock-a --workload chat --concurrency 4 --no-warmup --out-dir m8/out/scratch"
+  },
+  "3.1": {
+   "id": "3.1",
+   "line": 222,
+   "optional": false,
+   "step": "Run one paired pass of both engines",
+   "cmd": "uv run python m8/paired_run.py --engine mock-a --workload chat --concurrency 4"
+  },
+  "3.2": {
+   "id": "3.2",
+   "line": 239,
+   "optional": false,
+   "step": "Run one paired pass of both engines",
+   "cmd": "uv run python m8/paired_run.py --engine mock-a --workload repeated-prefix --concurrency 4"
+  },
+  "3.3": {
+   "id": "3.3",
+   "line": 260,
+   "optional": false,
+   "step": "Run one paired pass of both engines",
+   "cmd": "./m8/start-engine.sh mock-b"
+  },
+  "3.4": {
+   "id": "3.4",
+   "line": 272,
+   "optional": false,
+   "step": "Run one paired pass of both engines",
+   "cmd": "./m8/start-engine.sh sglang"
+  },
+  "3.5": {
+   "id": "3.5",
+   "line": 280,
+   "optional": false,
+   "step": "Run one paired pass of both engines",
+   "cmd": "curl -si localhost:8000/health"
+  },
+  "3.6": {
+   "id": "3.6",
+   "line": 296,
+   "optional": false,
+   "step": "Run one paired pass of both engines",
+   "cmd": "uv run python m8/paired_run.py --engine mock-b --workload chat --concurrency 4"
+  },
+  "3.7": {
+   "id": "3.7",
+   "line": 313,
+   "optional": false,
+   "step": "Run one paired pass of both engines",
+   "cmd": "uv run python m8/paired_run.py --engine mock-b --workload repeated-prefix --concurrency 4"
+  },
+  "4.1": {
+   "id": "4.1",
+   "line": 338,
+   "optional": false,
+   "step": "Count a wrong answer instead of hiding it",
+   "cmd": "./m8/start-engine.sh mock-b --wrong-every 5"
+  },
+  "4.2": {
+   "id": "4.2",
+   "line": 350,
+   "optional": false,
+   "step": "Count a wrong answer instead of hiding it",
+   "cmd": "uv run python m8/paired_run.py --engine mock-b --workload chat --concurrency 4 --out-dir m8/out/broken"
+  },
+  "4.3": {
+   "id": "4.3",
+   "line": 375,
+   "optional": false,
+   "step": "Count a wrong answer instead of hiding it",
+   "cmd": "uv run python m8/read_runs.py m8/out/runs/mock-a-chat-1.json m8/out/broken/mock-b-chat-1.json"
+  },
+  "5.1": {
+   "id": "5.1",
+   "line": 396,
+   "optional": false,
+   "step": "Read the pass and the evidence table it writes",
+   "cmd": "uv run python m8/read_runs.py m8/out/runs --table m8/out/evidence-table.md"
+  },
+  "5.2": {
+   "id": "5.2",
+   "line": 420,
+   "optional": false,
+   "step": "Read the pass and the evidence table it writes",
+   "cmd": "uv run python m8/read_runs.py m8/out/runs --workload chat --matrix m8/matrix/instructor-matrix.json"
+  },
+  "5.3": {
+   "id": "5.3",
+   "line": 439,
+   "optional": false,
+   "step": "Read the pass and the evidence table it writes",
+   "cmd": "cat m8/out/evidence-table.md"
+  },
+  "optional-repeat-the-pass-three-times-in-alternating-order-then-check-that-the-client-kept-up.1": {
+   "id": "optional-repeat-the-pass-three-times-in-alternating-order-then-check-that-the-client-kept-up.1",
+   "line": 473,
+   "optional": true,
+   "step": "Optional: Repeat the pass three times in alternating order, then check that the client kept up",
+   "cmd": "uv run python m8/alternate_runs.py --workload chat --workload repeated-prefix --concurrency 4 --step mock-b --step mock-a --step mock-a --step mock-b"
+  },
+  "optional-repeat-the-pass-three-times-in-alternating-order-then-check-that-the-client-kept-up.2": {
+   "id": "optional-repeat-the-pass-three-times-in-alternating-order-then-check-that-the-client-kept-up.2",
+   "line": 492,
+   "optional": true,
+   "step": "Optional: Repeat the pass three times in alternating order, then check that the client kept up",
+   "cmd": "uv run python m8/read_runs.py m8/out/runs"
+  },
+  "optional-repeat-the-pass-three-times-in-alternating-order-then-check-that-the-client-kept-up.3": {
+   "id": "optional-repeat-the-pass-three-times-in-alternating-order-then-check-that-the-client-kept-up.3",
+   "line": 514,
+   "optional": true,
+   "step": "Optional: Repeat the pass three times in alternating order, then check that the client kept up",
+   "cmd": "uv run python m8/alternate_runs.py --workload chat --rate 2000 --out-dir m8/out/burst --step mock-b"
+  },
+  "optional-repeat-the-pass-three-times-in-alternating-order-then-check-that-the-client-kept-up.4": {
+   "id": "optional-repeat-the-pass-three-times-in-alternating-order-then-check-that-the-client-kept-up.4",
+   "line": 524,
+   "optional": true,
+   "step": "Optional: Repeat the pass three times in alternating order, then check that the client kept up",
+   "cmd": "jq .summary m8/out/burst/mock-b-chat-1.json"
+  },
+  "optional-repeat-the-pass-three-times-in-alternating-order-then-check-that-the-client-kept-up.5": {
+   "id": "optional-repeat-the-pass-three-times-in-alternating-order-then-check-that-the-client-kept-up.5",
+   "line": 549,
+   "optional": true,
+   "step": "Optional: Repeat the pass three times in alternating order, then check that the client kept up",
+   "cmd": "uv run python m8/read_runs.py m8/out/burst m8/out/runs/mock-a-chat-1.json"
+  },
+  "optional-rerun-the-workload-switch-same-request-rate-with-longer-inputs.1": {
+   "id": "optional-rerun-the-workload-switch-same-request-rate-with-longer-inputs.1",
+   "line": 572,
+   "optional": true,
+   "step": "Optional: Rerun the workload switch, same request rate with longer inputs",
+   "cmd": "uv run python m8/make_workloads.py --input-words 240"
+  },
+  "optional-rerun-the-workload-switch-same-request-rate-with-longer-inputs.2": {
+   "id": "optional-rerun-the-workload-switch-same-request-rate-with-longer-inputs.2",
+   "line": 585,
+   "optional": true,
+   "step": "Optional: Rerun the workload switch, same request rate with longer inputs",
+   "cmd": "uv run python m8/alternate_runs.py --workload chat --workload chat-long --rate 8 --out-dir m8/out/switch --step mock-a --step mock-b"
+  },
+  "optional-rerun-the-workload-switch-same-request-rate-with-longer-inputs.3": {
+   "id": "optional-rerun-the-workload-switch-same-request-rate-with-longer-inputs.3",
+   "line": 598,
+   "optional": true,
+   "step": "Optional: Rerun the workload switch, same request rate with longer inputs",
+   "cmd": "uv run python m8/read_runs.py m8/out/switch"
+  },
+  "optional-give-both-engines-the-same-tuning-budget-and-report-a-try-that-did-not-help.1": {
+   "id": "optional-give-both-engines-the-same-tuning-budget-and-report-a-try-that-did-not-help.1",
+   "line": 622,
+   "optional": true,
+   "step": "Optional: Give both engines the same tuning budget and report a try that did not help",
+   "cmd": "uv run python m8/alternate_runs.py --workload chat --concurrency 4 --note slots-16 --step \"mock-a --slots 16\" --step \"mock-b --slots 16\""
+  },
+  "optional-give-both-engines-the-same-tuning-budget-and-report-a-try-that-did-not-help.2": {
+   "id": "optional-give-both-engines-the-same-tuning-budget-and-report-a-try-that-did-not-help.2",
+   "line": 633,
+   "optional": true,
+   "step": "Optional: Give both engines the same tuning budget and report a try that did not help",
+   "cmd": "uv run python m8/tuning_report.py m8/out/runs"
+  },
+  "optional-check-the-freeze-sheet-on-a-fresh-clone.1": {
+   "id": "optional-check-the-freeze-sheet-on-a-fresh-clone.1",
+   "line": 656,
+   "optional": true,
+   "step": "Optional: Check the freeze sheet on a fresh clone",
+   "cmd": "git clone https://github.com/schoolofdevops/702-serving-labs ~/fresh-labs"
+  },
+  "optional-check-the-freeze-sheet-on-a-fresh-clone.2": {
+   "id": "optional-check-the-freeze-sheet-on-a-fresh-clone.2",
+   "line": 664,
+   "optional": true,
+   "step": "Optional: Check the freeze sheet on a fresh clone",
+   "cmd": "cd ~/fresh-labs/labs"
+  },
+  "optional-check-the-freeze-sheet-on-a-fresh-clone.3": {
+   "id": "optional-check-the-freeze-sheet-on-a-fresh-clone.3",
+   "line": 668,
+   "optional": true,
+   "step": "Optional: Check the freeze sheet on a fresh clone",
+   "cmd": "uv run python m8/make_workloads.py"
+  },
+  "optional-check-the-freeze-sheet-on-a-fresh-clone.4": {
+   "id": "optional-check-the-freeze-sheet-on-a-fresh-clone.4",
+   "line": 682,
+   "optional": true,
+   "step": "Optional: Check the freeze sheet on a fresh clone",
+   "cmd": "uv run python m8/freeze_sheet.py verify --sheet ~/path/to/your/labs/m8/out/freeze-sheet.json"
+  },
+  "optional-write-the-engine-decision-from-the-evidence-table.1": {
+   "id": "optional-write-the-engine-decision-from-the-evidence-table.1",
+   "line": 698,
+   "optional": true,
+   "step": "Optional: Write the engine decision from the evidence table",
+   "cmd": "uv run python m8/read_runs.py m8/out/runs --decision m8/out/decision.md"
+  },
+  "optional-write-the-engine-decision-from-the-evidence-table.2": {
+   "id": "optional-write-the-engine-decision-from-the-evidence-table.2",
+   "line": 718,
+   "optional": true,
+   "step": "Optional: Write the engine decision from the evidence table",
+   "cmd": "cat m8/out/decision.md"
+  }
+ },
+ "order": [
+  "1.1",
+  "1.2",
+  "1.3",
+  "1.4",
+  "2.1",
+  "2.2",
+  "2.3",
+  "2.4",
+  "2.5",
+  "2.6",
+  "3.1",
+  "3.2",
+  "3.3",
+  "3.4",
+  "3.5",
+  "3.6",
+  "3.7",
+  "4.1",
+  "4.2",
+  "4.3",
+  "5.1",
+  "5.2",
+  "5.3",
+  "optional-repeat-the-pass-three-times-in-alternating-order-then-check-that-the-client-kept-up.1",
+  "optional-repeat-the-pass-three-times-in-alternating-order-then-check-that-the-client-kept-up.2",
+  "optional-repeat-the-pass-three-times-in-alternating-order-then-check-that-the-client-kept-up.3",
+  "optional-repeat-the-pass-three-times-in-alternating-order-then-check-that-the-client-kept-up.4",
+  "optional-repeat-the-pass-three-times-in-alternating-order-then-check-that-the-client-kept-up.5",
+  "optional-rerun-the-workload-switch-same-request-rate-with-longer-inputs.1",
+  "optional-rerun-the-workload-switch-same-request-rate-with-longer-inputs.2",
+  "optional-rerun-the-workload-switch-same-request-rate-with-longer-inputs.3",
+  "optional-give-both-engines-the-same-tuning-budget-and-report-a-try-that-did-not-help.1",
+  "optional-give-both-engines-the-same-tuning-budget-and-report-a-try-that-did-not-help.2",
+  "optional-check-the-freeze-sheet-on-a-fresh-clone.1",
+  "optional-check-the-freeze-sheet-on-a-fresh-clone.2",
+  "optional-check-the-freeze-sheet-on-a-fresh-clone.3",
+  "optional-check-the-freeze-sheet-on-a-fresh-clone.4",
+  "optional-write-the-engine-decision-from-the-evidence-table.1",
+  "optional-write-the-engine-decision-from-the-evidence-table.2"
+ ],
+ "markers": [
+  {
+   "marker_line": 111,
+   "anchor": "1.4"
+  },
+  {
+   "marker_line": 137,
+   "anchor": "2.2"
+  },
+  {
+   "marker_line": 276,
+   "anchor": "3.4"
+  },
+  {
+   "marker_line": 435,
+   "anchor": "5.2"
+  },
+  {
+   "marker_line": 566,
+   "anchor": "optional-repeat-the-pass-three-times-in-alternating-order-then-check-that-the-client-kept-up.5"
+  },
+  {
+   "marker_line": 650,
+   "anchor": "optional-give-both-engines-the-same-tuning-budget-and-report-a-try-that-did-not-help.2"
+  }
+ ],
+ "files": {},
+ "inline": {
+  "1": "uv run python m8/freeze_sheet.py write --engines vllm sglang"
+ },
+ "prose": {}
+}
