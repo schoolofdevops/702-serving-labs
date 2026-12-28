@@ -19,9 +19,17 @@ def test_start_engines_without_an_engine_prints_usage_and_exits_2():
     assert r.returncode == 2 and "usage" in r.stderr
 
 
-def test_start_engines_adapter_option_needs_the_adapter_pin():
-    r = run("start-engines.sh", "vllm", "--adapter")
-    assert "ADAPTER_PATH" in r.stderr
+def test_start_engines_adapter_option_mounts_the_pinned_adapter_folder_by_its_full_path(tmp_path):
+    """docker -v needs a full path; the pin holds a path inside the labs folder."""
+    fake = tmp_path / "docker"
+    fake.write_text('#!/bin/sh\necho "$@"\n')
+    fake.chmod(0o755)
+    for engine, flag in (("vllm", "--lora-modules ticket-adapter=/adapter"),
+                         ("sglang", "--lora-paths ticket-adapter=/adapter")):
+        r = run("start-engines.sh", engine, "--adapter", PATH=f"{tmp_path}:{os.environ['PATH']}")
+        assert r.returncode == 0, r.stderr
+        mount = f"-v {HERE / 'adapter' / 'ticket-adapter'}:/adapter:ro"
+        assert mount in r.stdout and flag in r.stdout
 
 
 def test_start_engines_rejects_an_unknown_option():

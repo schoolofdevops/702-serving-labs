@@ -198,77 +198,98 @@
   },
   "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.7": {
    "id": "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.7",
-   "line": 954,
+   "line": 961,
+   "optional": true,
+   "step": "Optional: Load one adapter on each engine and add a case for it",
+   "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000 --label vllm-adapter --cases m7/out/adapter.json --set adapter_model=ticket-adapter"
+  },
+  "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.8": {
+   "id": "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.8",
+   "line": 979,
    "optional": true,
    "step": "Optional: Load one adapter on each engine and add a case for it",
    "cmd": "./m7/start-engines.sh sglang --adapter"
   },
+  "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.9": {
+   "id": "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.9",
+   "line": 995,
+   "optional": true,
+   "step": "Optional: Load one adapter on each engine and add a case for it",
+   "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000 --label sglang-adapter --cases m7/out/adapter.json --set adapter_model=ticket-adapter"
+  },
+  "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.10": {
+   "id": "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.10",
+   "line": 1015,
+   "optional": true,
+   "step": "Optional: Load one adapter on each engine and add a case for it",
+   "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000 --label sglang-adapter --cases m7/out/adapter.json --set adapter_model=small:ticket-adapter"
+  },
   "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.1": {
    "id": "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.1",
-   "line": 964,
+   "line": 1039,
    "optional": true,
    "step": "Optional: Compare the grammar backends of the two engines on one schema",
    "cmd": "cat > m7/out/schema.json <<'EOF'\n{\n  \"cases\": [\n    {\n      \"id\": \"ticket-schema\",\n      \"request\": {\n        \"messages\": [{ \"role\": \"user\", \"content\": \"Where is my order?\" }],\n        \"max_tokens\": 200,\n        \"response_format\": {\n          \"type\": \"json_schema\",\n          \"json_schema\": {\n            \"name\": \"ticket\",\n            \"schema\": {\n              \"type\": \"object\",\n              \"required\": [\"category\", \"urgent\"],\n              \"additionalProperties\": false,\n              \"properties\": {\n                \"category\": { \"type\": \"string\", \"enum\": [\"delivery\", \"billing\", \"other\"] },\n                \"urgent\": { \"type\": \"boolean\" }\n              }\n            }\n          }\n        }\n      },\n      \"checks\": [\n        { \"kind\": \"status\", \"equals\": 200 },\n        { \"kind\": \"finish_reason\", \"equals\": \"stop\" },\n        { \"kind\": \"answer_parses\" },\n        { \"kind\": \"answer_fits\" }\n      ]\n    }\n  ]\n}\nEOF"
   },
   "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.2": {
    "id": "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.2",
-   "line": 1003,
+   "line": 1078,
    "optional": true,
    "step": "Optional: Compare the grammar backends of the two engines on one schema",
    "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000/vllm --label vllm-schema --cases m7/out/schema.json"
   },
   "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.3": {
    "id": "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.3",
-   "line": 1018,
+   "line": 1093,
    "optional": true,
    "step": "Optional: Compare the grammar backends of the two engines on one schema",
    "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000/sglang --label sglang-schema --cases m7/out/schema.json"
   },
   "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.4": {
    "id": "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.4",
-   "line": 1033,
+   "line": 1108,
    "optional": true,
    "step": "Optional: Compare the grammar backends of the two engines on one schema",
    "cmd": "./m7/start-engines.sh vllm --backend xgrammar"
   },
   "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.5": {
    "id": "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.5",
-   "line": 1039,
+   "line": 1114,
    "optional": true,
    "step": "Optional: Compare the grammar backends of the two engines on one schema",
    "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000 --label vllm-schema --cases m7/out/schema.json"
   },
   "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.6": {
    "id": "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.6",
-   "line": 1061,
+   "line": 1136,
    "optional": true,
    "step": "Optional: Compare the grammar backends of the two engines on one schema",
    "cmd": "jq '.cases[0].request.chat_template_kwargs = {\"enable_thinking\": false}' m7/out/schema.json > m7/out/schema-nothink.json"
   },
   "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.7": {
    "id": "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.7",
-   "line": 1067,
+   "line": 1142,
    "optional": true,
    "step": "Optional: Compare the grammar backends of the two engines on one schema",
    "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000 --label vllm-schema-nothink --cases m7/out/schema-nothink.json"
   },
   "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.8": {
    "id": "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.8",
-   "line": 1085,
+   "line": 1160,
    "optional": true,
    "step": "Optional: Compare the grammar backends of the two engines on one schema",
    "cmd": "./m7/start-engines.sh sglang --backend xgrammar"
   },
   "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.9": {
    "id": "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.9",
-   "line": 1091,
+   "line": 1166,
    "optional": true,
    "step": "Optional: Compare the grammar backends of the two engines on one schema",
    "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000 --label sglang-schema --cases m7/out/schema.json"
   },
   "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.10": {
    "id": "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.10",
-   "line": 1113,
+   "line": 1188,
    "optional": true,
    "step": "Optional: Compare the grammar backends of the two engines on one schema",
    "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000 --label sglang-schema-nothink --cases m7/out/schema-nothink.json"
@@ -304,6 +325,9 @@
   "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.5",
   "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.6",
   "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.7",
+  "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.8",
+  "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.9",
+  "optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.10",
   "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.1",
   "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.2",
   "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.3",

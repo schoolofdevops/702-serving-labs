@@ -28,6 +28,8 @@ MAX_MODEL_LEN=4096
 HF="${HF_HOME:-$HOME/.cache/huggingface}"
 PINS=(SMALL_MODEL SMALL_MODEL_REVISION)
 [ "$ADAPTER" -eq 1 ] && PINS+=(ADAPTER_PATH)
+# docker -v needs a full path: a pin that does not start with / is a path inside the labs folder
+adapter_dir() { case "$ADAPTER_PATH" in /*) echo "$ADAPTER_PATH" ;; *) echo "$HERE/../$ADAPTER_PATH" ;; esac; }
 
 case "$ENGINE" in
   vllm)
@@ -38,7 +40,7 @@ case "$ENGINE" in
           --reasoning-parser "$REASONING_PARSER")
     mounts=(-v "$HF:/root/.cache/huggingface")
     if [ "$ADAPTER" -eq 1 ]; then
-      mounts+=(-v "$ADAPTER_PATH:/adapter:ro")
+      mounts+=(-v "$(cd "$(adapter_dir)" && pwd):/adapter:ro")
       args+=(--enable-lora --lora-modules ticket-adapter=/adapter)
     fi
     [ -n "$BACKEND" ] && args+=(--structured-outputs-config.backend "$BACKEND")
@@ -51,7 +53,7 @@ case "$ENGINE" in
           --tool-call-parser "$TOOL_CALL_PARSER_SGLANG" --reasoning-parser "$REASONING_PARSER_SGLANG")
     mounts=(-v "$HF:/root/.cache/huggingface")
     if [ "$ADAPTER" -eq 1 ]; then
-      mounts+=(-v "$ADAPTER_PATH:/adapter:ro")
+      mounts+=(-v "$(cd "$(adapter_dir)" && pwd):/adapter:ro")
       args+=(--enable-lora --lora-paths ticket-adapter=/adapter)
     fi
     [ -n "$BACKEND" ] && args+=(--grammar-backend "$BACKEND")

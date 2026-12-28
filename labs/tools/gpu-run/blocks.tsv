@@ -96,15 +96,15 @@ m7	7.3	820	final comparison of both runs	none	-	run	both		0,1				core
 m7	optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.2	876	write the adapter case file	none	-	run	both		0				opt	
 m7	optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.6	946	vLLM with the adapter loaded	vllm	small	start	both		0		1.2		opt	
 m7	optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.3	899	adapter case on vLLM	vllm	small	run	both		0,1			m7url	opt	
-m7	optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.7	954	SGLang with the adapter loaded	sglang	small	start	both		0		1.2		opt	
+m7	optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.7	961	SGLang with the adapter loaded	sglang	small	start	both		0		1.2		opt	
 m7	optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.1	857	ask SGLang for the adapter by name	sglang	small	run	both		0			m7url	opt	
 m7	optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.4	914	adapter case on SGLang, wrong model name	sglang	small	run	both		0,1			m7url	opt	
 m7	optional-load-one-adapter-on-each-engine-and-add-a-case-for-it.5	931	adapter case on SGLang, right model name	sglang	small	run	both		0,1			m7url	opt	
-m7	optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.1	964	write the schema case file	none	-	run	both		0				opt	
-m7	optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.4	1033	vLLM with the xgrammar backend	vllm	small	start	both		0		1.2		opt	
-m7	optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.2	1003	schema case on vLLM	vllm	small	run	both		0,1			m7url	opt	
-m7	optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.5	1039	SGLang with the xgrammar backend	sglang	small	start	both		0		1.2		opt	
-m7	optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.3	1018	schema case on SGLang	sglang	small	run	both		0,1			m7url	opt	
+m7	optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.1	1039	write the schema case file	none	-	run	both		0				opt	
+m7	optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.4	1108	vLLM with the xgrammar backend	vllm	small	start	both		0		1.2		opt	
+m7	optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.2	1078	schema case on vLLM	vllm	small	run	both		0,1			m7url	opt	
+m7	optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.5	1114	SGLang with the xgrammar backend	sglang	small	start	both		0		1.2		opt	
+m7	optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.3	1093	schema case on SGLang	sglang	small	run	both		0,1			m7url	opt	
 m8	1.1	49	make m8/out	none	-	run	both		0				core	
 m8	1.2	55	write the workloads	none	-	run	both		0				core	
 m8	1.3	71	look at the first chat prompt	none	-	run	both		0				core	
