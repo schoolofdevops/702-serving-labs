@@ -8,7 +8,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/../common.sh"
 
 MAX_MODEL_LEN=4096        # prompt plus output, in tokens
-MAX_OUTPUT_TOKENS=128     # vllm: the default max_tokens of a request that sets none (not a cap); mock: a cap
+MAX_OUTPUT_TOKENS=128     # the most tokens one reply may use; a request that asks for more is cut at this number
 PORT=8000
 
 case "${1:-}" in

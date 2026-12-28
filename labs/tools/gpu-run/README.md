@@ -6,9 +6,10 @@ pages by block id. Nothing here touches a cloud; it only runs on the host you gi
 
 Facts that differ from the brief:
 
-- The pages hold **37** marker lines, not 44 (m2 2, m3 6, m4 2, m5 3, m6 9, m7 9, m8 6, m1 0). The 44 came from
-  counting the phrase "GPU route block" with `grep`, which also hits the one explanatory sentence at the top of each
-  of m2 to m8 (7 hits). The runner counts the italic marker lines only.
+- Before the instructor's run the pages held **37** italic marker lines (m2 2, m3 6, m4 2, m5 3, m6 9, m7 9, m8 6, m1 0).
+  All of them are now replaced by real output or a dated note, so `blocks.tsv` expects 0 on every page. A command the
+  page gives only inside a sentence is addressed as `NAME=prose:TEXT` (the command in backticks on the page line that
+  holds TEXT).
 - Some markers sit under a paragraph or an Expected-output block rather than directly under a command fence, and
   two point at a command printed inline in prose (m7 marker 4: start SGLang; m8 marker 1: the freeze sheet for real
   engines). `blocks.tsv` records which command answers which marker.

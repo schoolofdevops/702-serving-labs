@@ -233,10 +233,45 @@
   },
   "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.5": {
    "id": "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.5",
-   "line": 1041,
+   "line": 1039,
+   "optional": true,
+   "step": "Optional: Compare the grammar backends of the two engines on one schema",
+   "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000 --label vllm-schema --cases m7/out/schema.json"
+  },
+  "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.6": {
+   "id": "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.6",
+   "line": 1061,
+   "optional": true,
+   "step": "Optional: Compare the grammar backends of the two engines on one schema",
+   "cmd": "jq '.cases[0].request.chat_template_kwargs = {\"enable_thinking\": false}' m7/out/schema.json > m7/out/schema-nothink.json"
+  },
+  "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.7": {
+   "id": "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.7",
+   "line": 1067,
+   "optional": true,
+   "step": "Optional: Compare the grammar backends of the two engines on one schema",
+   "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000 --label vllm-schema-nothink --cases m7/out/schema-nothink.json"
+  },
+  "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.8": {
+   "id": "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.8",
+   "line": 1085,
    "optional": true,
    "step": "Optional: Compare the grammar backends of the two engines on one schema",
    "cmd": "./m7/start-engines.sh sglang --backend xgrammar"
+  },
+  "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.9": {
+   "id": "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.9",
+   "line": 1091,
+   "optional": true,
+   "step": "Optional: Compare the grammar backends of the two engines on one schema",
+   "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000 --label sglang-schema --cases m7/out/schema.json"
+  },
+  "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.10": {
+   "id": "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.10",
+   "line": 1113,
+   "optional": true,
+   "step": "Optional: Compare the grammar backends of the two engines on one schema",
+   "cmd": "uv run python m7/behaviour_suite.py run --base-url http://localhost:8000 --label sglang-schema-nothink --cases m7/out/schema-nothink.json"
   }
  },
  "order": [
@@ -273,7 +308,12 @@
   "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.2",
   "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.3",
   "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.4",
-  "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.5"
+  "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.5",
+  "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.6",
+  "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.7",
+  "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.8",
+  "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.9",
+  "optional-compare-the-grammar-backends-of-the-two-engines-on-one-schema.10"
  ],
  "markers": [],
  "files": {

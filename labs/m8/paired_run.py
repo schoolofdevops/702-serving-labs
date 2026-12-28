@@ -88,7 +88,10 @@ def _request(base_url, item, settings, timeout):
     """Send one streaming request. Returns a per-request record."""
     body = {"model": "small", "messages": [{"role": "user", "content": item["prompt"]}],
             "max_tokens": item["max_tokens"], "temperature": settings["temperature"], "seed": settings["seed"],
-            "ignore_eos": settings["ignore_eos"], "stream": True, "stream_options": {"include_usage": True}}
+            "ignore_eos": settings["ignore_eos"], "stream": True, "stream_options": {"include_usage": True},
+            # The pinned model thinks before it answers. Thinking is switched off for every request on both
+            # engines, so the short output limit is spent on the answer and both engines do the same work.
+            "chat_template_kwargs": {"enable_thinking": False}}
     rec = {"id": item["id"], "status": "failed", "failure": None, "why": "", "ttft_ms": None, "e2e_ms": None,
            "itl_ms": None, "output_tokens": None, "send_lag_ms": None}
     u = urlparse(base_url)
